@@ -137,21 +137,21 @@ export interface Tier {
   entry: number; // 確変突入率
 }
 export const TIERS: Tier[] = [
-  { id: 0, name: "通常", bonus: 0, normal: 90, kakuhen: 40, entry: 0 },
-  { id: 1, name: "大成功", bonus: 30, normal: 8, kakuhen: 30, entry: 0 },
-  { id: 2, name: "大当たり", bonus: 50, normal: 1.8, kakuhen: 28, entry: 20 },
-  { id: 3, name: "超覚醒", bonus: 150, normal: 0.18, kakuhen: 1.98, entry: 50 },
-  { id: 4, name: "極限", bonus: 500, normal: 0.019, kakuhen: 0.019, entry: 100 },
-  { id: 5, name: "神域", bonus: 2000, normal: 0.001, kakuhen: 0.001, entry: 100 },
+  { id: 0, name: "通常", bonus: 0, normal: 84, kakuhen: 36, entry: 0 },
+  { id: 1, name: "大成功", bonus: 30, normal: 11, kakuhen: 30, entry: 0 },
+  { id: 2, name: "大当たり", bonus: 50, normal: 4, kakuhen: 28, entry: 20 },
+  { id: 3, name: "超覚醒", bonus: 150, normal: 0.85, kakuhen: 5.5, entry: 50 },
+  { id: 4, name: "極限", bonus: 500, normal: 0.13, kakuhen: 0.45, entry: 100 },
+  { id: 5, name: "神域", bonus: 2000, normal: 0.02, kakuhen: 0.05, entry: 100 },
 ];
 
 export const REWARD_RARITY: (Weighted & { id: string; bonus: number })[] = [
-  { id: "なし", w: 85, bonus: 0 },
-  { id: "R", w: 10, bonus: 40 },
-  { id: "SR", w: 4, bonus: 120 },
-  { id: "SSR", w: 0.9, bonus: 400 },
-  { id: "UR", w: 0.099, bonus: 1500 },
-  { id: "EX", w: 0.001, bonus: 6000 },
+  { id: "なし", w: 76, bonus: 0 },
+  { id: "R", w: 15, bonus: 40 },
+  { id: "SR", w: 6, bonus: 120 },
+  { id: "SSR", w: 2.5, bonus: 400 },
+  { id: "UR", w: 0.45, bonus: 1500 },
+  { id: "EX", w: 0.05, bonus: 6000 },
 ];
 
 export interface Ability {
