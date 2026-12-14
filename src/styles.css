@@ -175,3 +175,61 @@
   .anim-cutin, .anim-shake, .anim-kk, .anim-drift, .text-rainbow { animation-duration: 0.01ms; animation-iteration-count: 1; }
 }
 .cinematic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#ffd66b;background:radial-gradient(ellipse,#9b5c10,#140d05 75%);animation:scene-in 1.4s both}.cinematic.purple{color:#e6aaff;background:radial-gradient(ellipse,#742bd5,#100725 75%)}.cinematic.extreme{color:#ff7150;background:radial-gradient(ellipse,#c72d13,#230309 75%)}.cinematic.divine{color:#fff4be;background:conic-gradient(from 45deg,#4422aa,#0ca9ba,#d2a022,#b52573,#4422aa)}.cinematic-art{position:absolute;width:100%;height:100%;inset:0;filter:drop-shadow(0 0 12px currentColor)}.cinematic .rays{transform-origin:50% 50%;animation:ray-spin 1.4s ease-out both}.cinematic .ninja{transform-origin:50% 50%;animation:ninja-in 1.4s both}.cinematic .eye{transform-origin:50% 50%;animation:eye-in 1.4s both}.cinematic .sparks circle{animation:spark 1s ease-out both}.cinematic .anim-cutin{position:relative;z-index:1;align-self:flex-end;margin-bottom:12vh;background:#100d22c9;animation:pop .6s .65s both}.cinematic.golden .eye{display:none}@keyframes scene-in{0%{opacity:0}12%,90%{opacity:1}100%{opacity:0}}@keyframes ray-spin{from{transform:rotate(-45deg) scale(.3)}to{transform:rotate(25deg) scale(1.5)}}@keyframes ninja-in{0%,30%{opacity:0;transform:translateY(100px) scale(.6)}65%,100%{opacity:1;transform:translateY(0) scale(1.2)}}@keyframes eye-in{0%{opacity:0;transform:scale(2)}20%,35%{opacity:1;transform:scale(1)}55%,100%{opacity:0;transform:scale(2)}}@keyframes spark{from{opacity:0;transform:translateY(70px)}50%{opacity:1}to{opacity:0;transform:translateY(-80px)}}@media(prefers-reduced-motion:reduce){.cinematic *{animation:none!important}.cinematic .eye{display:none}}
+/* Compact mobile play: controls remain outside the scrolling history. */
+.play-screen{height:100dvh;max-height:100dvh;overflow:hidden}
+.play-hero{height:clamp(98px,19dvh,150px)}
+.play-hero [data-testid=power]{font-size:clamp(26px,5dvh,36px);line-height:1.05}
+.play-content{min-height:0;display:flex;flex-direction:column;gap:6px;padding-top:6px;padding-bottom:6px;overflow:hidden}
+.play-content>div{flex-shrink:0}
+.play-content>.play-chips{max-height:72px;overflow:auto;flex-shrink:1}
+.play-log{min-height:0;overflow:auto;flex:1;font-size:11px;line-height:1.35}
+.play-controls{flex-shrink:0;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.play-controls>div{margin-bottom:5px}
+.play-controls button{min-height:44px;padding-inline:6px;font-size:13px}
+.play-controls>button{min-height:48px;font-size:19px}
+.event-overlay{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:112px;overflow:hidden}
+.event-card{padding:9px;max-height:100%;display:flex;flex-direction:column}
+.event-card h3{font-size:17px;line-height:1.2}
+.event-card p{font-size:12px;line-height:1.3}
+.event-choices{min-height:0;overflow:auto}
+.event-choice{min-height:44px;padding-block:5px;line-height:1.2}
+.event-choice>div:first-child{font-size:13px}
+.event-choice>div:nth-child(2){font-size:11px}
+.event-choice>div:nth-child(3){margin-top:3px;font-size:10px;gap:8px}
+.compact-page{padding-top:46px;padding-bottom:10px}
+.compact-page>ul{margin-top:8px;gap:4px}
+.compact-page>ul>li{padding-block:5px}
+.compact-page>ul>li .text-lg{font-size:15px}
+.compact-page>div:last-child{padding-top:8px}
+.compact-page>div:last-child button{min-height:44px}
+.compact-result>div:first-child{height:clamp(100px,23dvh,180px)}
+.compact-result>div:nth-child(2){padding-block:10px}
+@media(max-height:700px){.play-hero{height:98px}.play-content{gap:3px}.play-content .text-2xl{font-size:17px}.play-chips{max-height:46px!important}.event-choice{padding-block:3px}.compact-page>ul>li{padding-block:3px}.compact-page>div:last-child{gap:4px}.compact-result>div:nth-child(2){font-size:12px}}
+/* Fixed-speed, multi-stage effects: seal, awakening, impact, reward. */
+.cinematic{animation:fx-scene var(--fx-time,2400ms) both;isolation:isolate}
+.cinematic-art{filter:drop-shadow(0 0 8px currentColor)}
+.cinematic .rays{animation:fx-rays var(--fx-time) both}
+.cinematic .ninja{animation:fx-ninja var(--fx-time) both}
+.cinematic .eye{animation:fx-eye var(--fx-time) both}
+.cinematic .sparks circle{animation:fx-spark var(--fx-time) both}
+.cinematic .anim-cutin{margin-bottom:12dvh;animation:fx-title var(--fx-time) both;transform-origin:center}
+.fx-scroll,.fx-rings,.fx-bolts,.fx-shards path{transform-origin:180px 320px;transform-box:view-box}
+.fx-scroll{animation:fx-scroll var(--fx-time) both}
+.fx-rings{animation:fx-rings var(--fx-time) both}
+.fx-bolts{animation:fx-bolts var(--fx-time) both}
+.fx-shards path{animation:fx-shards var(--fx-time) both}
+.fx-sweep{position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 43%,#fff8 49%,transparent 55%);animation:fx-sweep var(--fx-time) both;pointer-events:none}
+.fx-preview{position:absolute;top:16%;font-weight:900;font-size:clamp(25px,8vw,48px);letter-spacing:.18em;text-shadow:0 0 12px currentColor;animation:fx-preview var(--fx-time) both}
+@keyframes fx-scene{0%{opacity:0;filter:brightness(.45)}10%,90%{opacity:1}35%{filter:brightness(.8)}55%{filter:brightness(1.3)}75%{filter:brightness(1)}100%{opacity:0}}
+@keyframes fx-scroll{0%{opacity:0;transform:scaleX(.05) rotate(-15deg)}12%,25%{opacity:1;transform:scale(1.1)}36%,100%{opacity:0;transform:scale(2) rotate(12deg)}}
+@keyframes fx-eye{0%,22%{opacity:0;transform:scale(2)}33%,43%{opacity:1;transform:scale(1)}54%,100%{opacity:0;transform:scale(3)}}
+@keyframes fx-ninja{0%,42%{opacity:0;transform:translateY(120px) scale(.6)}57%{opacity:1;transform:translateY(-15px) scale(1.15)}75%,100%{opacity:1;transform:scale(1.35)}}
+@keyframes fx-rays{0%,30%{opacity:0;transform:rotate(-90deg) scale(.3)}55%{opacity:1;transform:rotate(15deg) scale(1.6)}100%{opacity:.5;transform:rotate(100deg) scale(2)}}
+@keyframes fx-rings{0%,15%{opacity:0;transform:scale(.2)}35%{opacity:.8;transform:scale(.8) rotate(80deg)}65%{opacity:1;transform:scale(1.6) rotate(200deg)}100%{opacity:0;transform:scale(2.5) rotate(300deg)}}
+@keyframes fx-bolts{0%,43%{opacity:0;transform:scale(.5)}53%{opacity:.85;transform:scale(1.2)}80%,100%{opacity:0;transform:scale(1.7)}}
+@keyframes fx-shards{0%,44%{opacity:0;transform:rotate(var(--angle)) translateY(0)}53%{opacity:.9}85%,100%{opacity:0;transform:rotate(var(--angle)) translateY(calc(-1 * var(--distance))) rotate(80deg)}}
+@keyframes fx-spark{0%,35%{opacity:0;transform:translateY(70px)}55%{opacity:1}100%{opacity:0;transform:translateY(-160px)}}
+@keyframes fx-sweep{0%,40%{transform:translateX(-100%)}65%,100%{transform:translateX(100%)}}
+@keyframes fx-preview{0%,5%{opacity:0;transform:scale(.6)}15%,25%{opacity:1;transform:scale(1)}38%,100%{opacity:0;transform:scale(1.5)}}
+@keyframes fx-title{0%,54%{opacity:0;transform:scale(2.2) rotate(-8deg)}65%{opacity:1;transform:scale(.92)}72%,94%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cinematic,.cinematic *{animation:none!important}.fx-scroll,.fx-preview,.fx-sweep,.fx-bolts,.fx-shards,.fx-rings{display:none}.cinematic .anim-cutin{opacity:1;transform:none}}
