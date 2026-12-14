@@ -23,7 +23,7 @@ function build() {
 }
 const SCENE = build();
 
-export function PixelScene({ kakuhen, className = "" }: { kakuhen: boolean; className?: string }) {
+export function PixelScene({ kakuhen, age, className = "" }: { kakuhen: boolean; age?: number; className?: string }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className={`pixelated absolute inset-0 h-full w-full ${className}`} aria-hidden="true">
       <rect width={W} height={H} fill="var(--sumi)" />
@@ -58,6 +58,7 @@ export function PixelScene({ kakuhen, className = "" }: { kakuhen: boolean; clas
         </g>
       ))}
       <rect y={50} width={W} height={4} fill="var(--sumi)" />
+      {age !== undefined && <g transform={`translate(17 36) scale(${.55+Math.min(age,25)/25*.65})`} shapeRendering="crispEdges"><rect x={-6} y={12} width={12} height={2} fill="#10151e" opacity=".7"/><rect x={-4} y={-12} width={8} height={8} fill="#171c2a"/><rect x={-5} y={-10} width={10} height={3} fill="#29364a"/><rect x={-3} y={-8} width={6} height={4} fill="#e3b18a"/><rect x={-2} y={-7} width={1} height={1} fill="#141a22"/><rect x={2} y={-7} width={1} height={1} fill="#141a22"/>{age>=7&&<rect x={-4} y={-10} width={8} height={2} fill="#b8c8d2"/>}<rect x={-4} y={-4} width={8} height={8} fill={age>=17?"#52735c":age>=13?"#405b85":"#bd7140"}/><rect x={-6} y={-3} width={2} height={7} fill="#29364a"/><rect x={4} y={-3} width={2} height={7} fill="#29364a"/><rect x={-4} y={4} width={8} height={2} fill="#202838"/><rect x={-4} y={6} width={3} height={6} fill="#29364a"/><rect x={1} y={6} width={3} height={6} fill="#29364a"/>{age>=17&&<rect x={5} y={-5} width={2} height={14} fill="#aeb9c7"/>}</g>}
     </svg>
   );
 }
