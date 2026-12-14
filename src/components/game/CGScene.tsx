@@ -20,6 +20,16 @@ for(int j=0;j<8;j++){float f=float(j);vec3 nn=vec3(mod(f,2.)*2.-1.,mod(floor(f/2
 float appear=smoothstep(.4,1.2,t)*(1.-smoothstep(3.1,4.4,t));
 if(nearT<farT&&nearT>0.&&g>=2.){vec3 pos=ro+rd*nearT;vec3 light=normalize(vec3(-.7,.8,1.));float diff=max(0.,dot(normal,light));float spec=pow(max(0.,dot(reflect(-light,normal),-rd)),36.);float fres=pow(1.-abs(dot(normal,rd)),3.);float edge=pow(clamp(abs(pos.x)+abs(pos.y)+abs(pos.z),0.,1.),8.);vec3 metal=tint*(.22+diff*.95)+vec3(1.,.94,.8)*spec*2.+fres*tint*1.4;metal+=.13*cos(pos*24.+t*3.);c=mix(c,metal,appear*.94);}
 float flare=exp(-abs(cp.y)*95.)*exp(-abs(cp.x)*3.);c+=tint*flare*appear*(.15+g*.08);
+
+// Chromatic shockwaves, volumetric aurora ribbons and anamorphic lens ghosts.
+float phase=fract(t*.48);float wave=abs(r-phase*1.55);
+float shock=exp(-wave*75.)*pow(1.-phase,1.5);
+c+=mix(tint,vec3(1.,.9,.65),.45)*shock*(.25+g*.17);
+float ribbon=abs(p.y-.24*sin(p.x*4.+t*1.8+v)-.12*sin(p.x*9.-t));
+vec3 iridescent=.5+.5*cos(vec3(0.,2.1,4.2)+p.x*5.+t+v);
+c+=mix(tint,iridescent,clamp((g-3.)*.24,0.,1.))*exp(-ribbon*17.)*(.16+g*.055);
+if(g>=4.){for(int j=0;j<4;j++){float f=float(j);vec2 ghost=p-vec2((f-1.5)*.23,(f-1.5)*.13);float d=length(ghost);c+=iridescent*exp(-abs(d-.035-f*.012)*95.)*.12;}}
+float glint=pow(max(0.,cos(a*8.+t*.8)),70.)*exp(-r*2.5);c+=vec3(1.,.9,.7)*glint*(.08+g*.045);
 c+=tint*exp(-r*4.)*(.12+pulse*.18);c*=1.-.28*smoothstep(.5,1.4,r);gl_FragColor=vec4(1.-exp(-c*1.7),1.);}
 `;
 const colors=[[.38,.49,.68],[.15,.85,.54],[.15,.52,1],[1,.22,.09],[.68,.22,1],[1,.64,.13],[.4,.75,1]];
