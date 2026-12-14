@@ -230,10 +230,16 @@ export function Game() {
       {screen === "dex" && <DexScreen save={save} onBack={() => setScreen(run && run.status !== "playing" ? "result" : "title")} />}
       {cutin && (
         <div key={cutin.key} style={{ "--fx-time": `${cutin.ms}ms` } as React.CSSProperties} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
-          <div className={`cinematic ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}><svg viewBox="0 0 360 640" className="cinematic-art" preserveAspectRatio="xMidYMid slice"><g className="fx-rings" fill="none" stroke="currentColor">{[45,85,125,165].map((r,i)=><circle key={r} cx="180" cy="320" r={r} strokeWidth={i%2?2:5} strokeDasharray="18 9"/>)}</g><g className="fx-scroll"><path d="M75 250 H285 V390 H75Z" fill="#f1d6a0" stroke="#a86d27" strokeWidth="5"/><path d="M65 245 H85 V395 H65Z M275 245 H295 V395 H275Z" fill="#8c381e"/><path d="M110 280 H250 M110 305 H250 M110 330 H250 M110 355 H250" stroke="#71482b" strokeWidth="4"/></g><g className="rays">{Array.from({length:24},(_,i)=><path key={i} d="M180 320 L170 -400 L190 -400 Z" transform={`rotate(${i*15} 180 320)`} fill="currentColor" opacity=".35"/>)}</g><g className="ninja"><path d="M90 560 L120 380 145 345 125 280 135 205 180 170 225 205 235 280 215 345 240 380 270 560Z" fill="#101020" stroke="currentColor" strokeWidth="4"/><path d="M130 235 L230 235 235 260 125 260Z" fill="#9ca3af"/><path d="M137 280 Q155 260 175 280 Q155 300 137 280 M185 280 Q205 260 223 280 Q205 300 185 280" fill="currentColor"/><path d="M130 310 L230 310 215 345 145 345Z" fill="#29213d"/></g><g className="eye"><path d="M20 320 Q180 180 340 320 Q180 460 20 320Z" fill="#100c20" stroke="currentColor" strokeWidth="6"/><circle cx="180" cy="320" r="64" fill="currentColor"/><circle cx="180" cy="320" r="42" fill="none" stroke="#160d24" strokeWidth="7"/><circle cx="180" cy="320" r="15" fill="#160d24"/></g><g className="fx-bolts" fill="none" stroke="currentColor" strokeWidth="4">{Array.from({length:8},(_,i)=><path key={i} d="M180 320 L145 235 190 210 150 125 180 -30" transform={`rotate(${i*45} 180 320)`}/>)}</g><g className="fx-shards" fill="currentColor">{Array.from({length:20},(_,i)=><path key={i} d="M180 320 l-9 -48 23 16Z" style={{"--angle":`${i*18}deg`,"--distance":`${90+i%5*45}px`} as React.CSSProperties}/>)}</g><g className="sparks">{Array.from({length:32},(_,i)=><circle key={i} cx={(i*73)%360} cy={(i*137)%640} r={2+i%5} fill="currentColor" style={{animationDelay:`${i%8*0.06}s`}}/>)}</g></svg><div className="fx-sweep"/><div className="fx-preview"> {cutin.tone === "rainbow" ? "覚醒の兆し" : "好機到来"} </div><div className={`anim-cutin w-[130%] border-y-4 py-6 text-center ${cutin.tone === "rainbow" ? "glow-rainbow border-kin bg-sumi" : "border-kin bg-aka"}`}>
-            <div className={`font-serif text-5xl font-black tracking-[0.2em] ${cutin.tone === "rainbow" ? "text-rainbow" : "text-kin"}`}>{cutin.text}</div>
-            <div className="mt-1 font-dot text-lg text-washi">{cutin.sub}</div>
-          </div></div>
+          <div className={`cinematic modern-fx ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}>
+          <div className="fx-nebula"/><div className="fx-tunnel">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div>
+          <div className="fx-metal fx-metal-left"/><div className="fx-metal fx-metal-right"/>
+          <div className="fx-hud"><span>CHAKRA DRIVE</span><span>LIMIT BREAK</span></div>
+          <div className="fx-charge"><small>ENERGY CHARGING</small><div><i/></div><strong>限界突破</strong></div>
+          <div className="fx-reels">{[0,1,2].map(i=><div key={i} style={{"--i":i} as React.CSSProperties}><span>忍<br/>覚<br/>極<br/>神<br/>7</span><b>7</b></div>)}</div>
+          <div className="fx-impact"/><div className="fx-streaks">{Array.from({length:24},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div>
+          <div className="fx-final"><small>CHAKRA OVERDRIVE</small><strong data-text={cutin.text}>{cutin.text}</strong><div>{cutin.sub}</div><span>★ ★ ★</span></div>
+          <div className="fx-frame"/>
+        </div>
         </div>
       )}
     </div>
@@ -246,7 +252,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.3</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.4</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -438,7 +444,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.3.3（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.3.4（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
