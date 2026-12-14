@@ -382,3 +382,7 @@
 @keyframes visible-scene{0%,100%{opacity:1;filter:none}}
 
 .spectacle.theme-birth .fx-city{clip-path:none;background:radial-gradient(ellipse at 50% 65%,var(--hot),transparent 35%),repeating-conic-gradient(from 15deg at 50% 65%,transparent 0deg 18deg,var(--cold) 19deg 20deg,transparent 21deg 36deg);opacity:.45}
+
+/* Birth is a static results screen, never an animated reveal. */
+.birth-static,.birth-static *,.birth-static *::before,.birth-static *::after{animation:none!important;transition:none!important;text-shadow:none!important;box-shadow:none!important}
+.birth-static .text-rainbow{background:none!important;color:#e9baff!important;-webkit-text-fill-color:#e9baff!important}
