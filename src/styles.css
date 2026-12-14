@@ -283,3 +283,42 @@
 @keyframes revive-bg{0%,38%{filter:grayscale(1) brightness(.15);transform:scale(.8)}50%{filter:brightness(1.2)}100%{filter:brightness(1);transform:rotate(100deg) scale(1.5)}}
 @keyframes crystal-burst{0%,57%{opacity:0;transform:rotate(calc(var(--i)*20deg)) translateY(0) scale(.1)}65%{opacity:.85}90%,100%{opacity:0;transform:rotate(calc(var(--i)*20deg)) translateY(-65dvh) rotate(70deg) scale(1.5)}}
 @media(prefers-reduced-motion:reduce){.fx-speedlines,.fx-slash,.fx-warning,.fx-fake-loss,.fx-revive,.fx-crystal{display:none!important}}
+
+.spectacle{background:#080619;isolation:isolate}
+.spectacle-black,.spectacle-prism,.spectacle-gems,.spectacle-beams,.spectacle-door,.spectacle-intruder,.spectacle-call,.spectacle-seal{position:absolute;pointer-events:none}
+.spectacle-black{inset:0;background:#000;z-index:12;opacity:0}
+.spectacle-prism{inset:-55%;background:conic-gradient(from 20deg,#ff268c,#ffdf50,#5effd5,#377aff,#e34aff,#ff268c);mix-blend-mode:screen;opacity:.3;mask-image:radial-gradient(transparent 10%,#000 45%,transparent 75%);animation:prism-run var(--fx-time) linear both}
+.spectacle-gems{inset:0;z-index:7;overflow:hidden}
+.spectacle-gems i{position:absolute;left:var(--x);top:var(--y);width:clamp(9px,4vw,22px);aspect-ratio:1;background:radial-gradient(circle,#fff 0 12%,#fff7c0 20%,transparent 65%);filter:drop-shadow(0 0 5px #fff);animation:gem-drift 1.5s ease-in-out infinite;animation-delay:var(--d)}
+.spectacle-gems i:nth-child(3n){width:32px;background:linear-gradient(90deg,transparent 44%,white 48% 52%,transparent 56%),linear-gradient(transparent 44%,white 48% 52%,transparent 56%);transform:rotate(45deg)}
+.spectacle-door{top:0;bottom:0;width:53%;z-index:9;opacity:0;background:repeating-linear-gradient(45deg,#fff0 0 12px,#fff2 13px 15px),linear-gradient(110deg,#0b1020,#6e799a 12%,#e7f4ff 16%,#20283c 22%,#151c2d 55%,#ffd27b 65%,#fff5c8 68%,#a55a0a 72%,#1c2539 80%);clip-path:polygon(0 0,90% 0,100% 25%,80% 50%,100% 75%,90% 100%,0 100%)}
+.spectacle-door.left{left:0}.spectacle-door.right{right:0;scale:-1 1}
+.spectacle-intruder{display:none;inset:12% 0 auto;z-index:10;text-align:center;filter:drop-shadow(0 0 18px #ffce66)}
+.spectacle-intruder svg{width:min(95vw,400px);height:45dvh}.spectacle-intruder strong{display:block;font-size:64px;color:#fff;text-shadow:3px 4px #a30000,0 0 18px #ff3d00}
+.spectacle-call{top:19%;left:0;right:0;text-align:center;font-size:clamp(35px,12vw,70px);font-weight:1000;font-style:italic;color:white;text-shadow:0 0 10px var(--hot),3px 4px #541b1b;z-index:8;animation:call-run var(--fx-time) both}
+.spectacle-beams{inset:0;z-index:5;overflow:hidden}.spectacle-beams i{position:absolute;left:50%;top:50%;width:10px;height:85%;transform-origin:top;background:linear-gradient(white,var(--hot),transparent);filter:drop-shadow(0 0 9px var(--hot));transform:rotate(calc(var(--i)*30deg));animation:beam-run var(--fx-time) both}
+.spectacle-seal{display:none;left:50%;top:50%;width:68vw;max-width:330px;aspect-ratio:1;border:8px double #fff6b2;border-radius:50%;box-shadow:0 0 35px #ffbc38,inset 0 0 35px #ffbc38;text-align:center;align-content:center;font-size:100px;color:#fff;font-weight:1000;text-shadow:0 0 20px #ffb400;z-index:7}.spectacle-seal span{display:block;font:900 12px monospace;letter-spacing:.2em}
+.spectacle .fx-final strong{font-size:clamp(40px,13vw,85px);filter:drop-shadow(2px 4px 0 #512408) drop-shadow(0 0 18px var(--hot))}
+.spectacle .fx-final{animation:grand-final var(--fx-time) both}
+.variant-0 .spectacle-black{animation:blackout-run var(--fx-time) both}.variant-0 .fx-charge,.variant-0 .fx-reels{display:none}
+.variant-1 .spectacle-intruder{display:block;animation:intruder-run var(--fx-time) both}.variant-1 .fx-charge,.variant-1 .fx-reels{display:none}
+.variant-2{--hot:#fff4a2;--cold:#e99a15}.variant-2 .spectacle-seal{display:block;animation:seal-run var(--fx-time) both}.variant-2 .fx-charge,.variant-2 .fx-reels{display:none}
+.variant-3 .spectacle-door.left{animation:door-left var(--fx-time) both}.variant-3 .spectacle-door.right{animation:door-right var(--fx-time) both}.variant-3 .fx-charge,.variant-3 .fx-reels{display:none}
+.variant-4 .fx-tunnel i{animation-duration:420ms}.variant-4 .spectacle-prism{animation-duration:2s;animation-iteration-count:infinite}
+.variant-5 .spectacle-seal{display:block;animation:seal-run var(--fx-time) both}.variant-5 .fx-charge{display:none}
+.variant-6 .fx-slash-a{animation:slash-a var(--fx-time) both}.variant-6 .fx-slash-b{animation:slash-b var(--fx-time) both}.variant-6 .fx-reels{display:none}
+.variant-7 .spectacle-prism{opacity:.85}.variant-7 .fx-nebula{background:conic-gradient(#ff2988,#5938ff,#00cfff,#6affb0,#ffe16c,#ff2988)}.variant-7 .fx-charge,.variant-7 .fx-reels{display:none}
+.mode-loss .spectacle-prism,.mode-loss .spectacle-gems,.mode-loss .spectacle-intruder,.mode-loss .spectacle-seal,.mode-loss .spectacle-beams{display:none}.mode-loss .spectacle-call{display:none}
+.mode-revival .spectacle-call,.mode-revival .spectacle-intruder,.mode-revival .spectacle-seal,.mode-revival .spectacle-door,.mode-revival .spectacle-black{display:none}.mode-revival .spectacle-gems{animation:revival-gems var(--fx-time) both}
+@keyframes revival-gems{0%,45%{opacity:0}60%,100%{opacity:1}}
+@keyframes prism-run{from{transform:rotate(0) scale(.8)}to{transform:rotate(150deg) scale(1.4)}}
+@keyframes gem-drift{0%,100%{opacity:.25;translate:0 20px;scale:.65}50%{opacity:1;translate:0 -25px;scale:1.2}}
+@keyframes call-run{0%,8%{opacity:0;transform:translateY(-60px) scale(1.5)}18%,34%{opacity:1;transform:none}43%,100%{opacity:0;transform:scale(1.3)}}
+@keyframes blackout-run{0%,10%{opacity:0}16%,35%{opacity:1}43%,100%{opacity:0}}
+@keyframes intruder-run{0%,15%{opacity:0;transform:translateX(120%) scale(.6)}27%,40%{opacity:1;transform:translateX(0) scale(1.05)}54%,100%{opacity:0;transform:translateX(-130%) scale(1.3)}}
+@keyframes seal-run{0%,12%{opacity:0;transform:translate(-50%,-50%) rotate(-90deg) scale(.1)}30%,43%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}60%,100%{opacity:0;transform:translate(-50%,-50%) rotate(90deg) scale(2.4)}}
+@keyframes door-left{0%{opacity:1;transform:translateX(-100%)}18%,40%{opacity:1;transform:translateX(0)}53%,100%{opacity:0;transform:translateX(-110%)}}
+@keyframes door-right{0%{opacity:1;transform:translateX(100%)}18%,40%{opacity:1;transform:translateX(0)}53%,100%{opacity:0;transform:translateX(110%)}}
+@keyframes beam-run{0%,48%{opacity:0;scale:.2}65%{opacity:.8;scale:1}100%{opacity:.25;scale:1.5}}
+@keyframes grand-final{0%,58%{opacity:0;transform:scale(3) rotate(-12deg)}66%{opacity:1;transform:scale(.9) rotate(2deg)}73%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.spectacle-black,.spectacle-prism,.spectacle-gems,.spectacle-beams,.spectacle-door,.spectacle-intruder,.spectacle-call,.spectacle-seal{display:none!important}}
