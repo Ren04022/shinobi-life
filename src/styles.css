@@ -371,3 +371,12 @@
 .spectacle.theme-bijuu .fx-city,.spectacle.theme-jubi .fx-city{background:radial-gradient(ellipse at 50% 70%,#b24a16,transparent 65%),repeating-conic-gradient(from 0deg at 50% 70%,transparent 0 12deg,#fb592333 12deg 16deg)}
 .spectacle.theme-emotion .fx-city,.spectacle.theme-transplant .fx-city,.spectacle.theme-fusion .fx-city{background:radial-gradient(ellipse at 50% 45%,#111 0 7%,#b50022 8% 16%,#160008 17% 22%,transparent 23%);clip-path:none}
 .spectacle.theme-sage .fx-city,.spectacle.theme-train .fx-city{background:radial-gradient(ellipse at 50% 65%,#7ebc6b77,transparent 65%),linear-gradient(0deg,#071d15,transparent);clip-path:none}
+
+/* Only explicitly selected premium blackout may obscure the entire display. */
+.spectacle:not(.variant-0) .spectacle-black,.spectacle:not(.grade-5):not(.grade-6) .spectacle-black{display:none!important;animation:none!important}
+.spectacle:not(.variant-0) .fx-metal,.spectacle:not(.variant-0) .spectacle-door{display:none!important}
+.spectacle:not(.variant-0){background:radial-gradient(ellipse at 50% 42%,var(--cold) 0%,var(--deep) 68%,#34445b 100%);animation:visible-scene var(--fx-time) both}
+.spectacle:not(.variant-0) .fx-nebula{background:radial-gradient(ellipse at 35% 40%,var(--hot),transparent 35%),radial-gradient(ellipse at 65% 60%,var(--cold),var(--deep) 75%);filter:blur(16px);opacity:.8;animation:modern-nebula var(--fx-time) both}
+.spectacle.mode-loss:not(.variant-0){background:radial-gradient(ellipse,#71839c,#35465e);--deep:#35465e}
+.spectacle.mode-revival:not(.variant-0) .fx-nebula{animation:modern-nebula var(--fx-time) both;filter:blur(16px)}
+@keyframes visible-scene{0%,100%{opacity:1;filter:none}}
