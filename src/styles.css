@@ -322,3 +322,17 @@
 @keyframes beam-run{0%,48%{opacity:0;scale:.2}65%{opacity:.8;scale:1}100%{opacity:.25;scale:1.5}}
 @keyframes grand-final{0%,58%{opacity:0;transform:scale(3) rotate(-12deg)}66%{opacity:1;transform:scale(.9) rotate(2deg)}73%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.spectacle-black,.spectacle-prism,.spectacle-gems,.spectacle-beams,.spectacle-door,.spectacle-intruder,.spectacle-call,.spectacle-seal{display:none!important}}
+
+.spectacle-comets,.spectacle-fracture,.spectacle-orb{display:none;position:absolute;pointer-events:none}
+.variant-8 .spectacle-comets{display:block;inset:0;overflow:hidden;z-index:8}
+.spectacle-comets i{position:absolute;left:calc(var(--i)*6.5%);top:-30%;height:32%;width:7px;background:linear-gradient(transparent,#ffeaa2,#fff);border-radius:100%;box-shadow:0 0 18px #ffd05b;transform:rotate(28deg);animation:comet-fall var(--fx-time) both;animation-delay:calc(var(--i)*35ms)}
+.variant-9 .spectacle-door.left{animation:door-left var(--fx-time) both}.variant-9 .spectacle-door.right{animation:door-right var(--fx-time) both}.variant-9 .spectacle-orb{display:block}
+.variant-10 .spectacle-fracture{display:block;inset:0;z-index:8;background:repeating-conic-gradient(from 12deg at 50% 45%,transparent 0deg 21deg,#fff 21.2deg 21.6deg,transparent 22deg 43deg);filter:drop-shadow(0 0 7px #79caff);animation:fracture-run var(--fx-time) both}
+.variant-11 .spectacle-orb{display:block}.variant-11 .spectacle-prism{opacity:.8;animation-duration:2.4s;animation-iteration-count:infinite}
+.spectacle-orb{left:50%;top:50%;width:min(75vw,360px);aspect-ratio:1;border-radius:50%;z-index:8;background:radial-gradient(circle at 35% 30%,white 0%,#fff9b4 8%,#ffa53a 22%,#b72aff 40%,#0a123f 64%,#8ffbff 70%,transparent 73%);box-shadow:0 0 45px #d7aaff;animation:orb-run var(--fx-time) both}
+.variant-8 .fx-charge,.variant-8 .fx-reels,.variant-9 .fx-charge,.variant-9 .fx-reels,.variant-10 .fx-charge,.variant-10 .fx-reels,.variant-11 .fx-charge,.variant-11 .fx-reels{display:none}
+.mode-loss .spectacle-comets,.mode-loss .spectacle-fracture,.mode-loss .spectacle-orb,.mode-revival .spectacle-comets,.mode-revival .spectacle-fracture,.mode-revival .spectacle-orb{display:none}
+@keyframes comet-fall{0%,10%{opacity:0;translate:20vw -20vh}25%{opacity:1}55%,100%{opacity:0;translate:-40vw 140vh}}
+@keyframes fracture-run{0%,20%{opacity:0;scale:.3}35%,48%{opacity:1;scale:1}65%,100%{opacity:0;scale:2}}
+@keyframes orb-run{0%,15%{opacity:0;transform:translate(-50%,-50%) scale(.05)}35%,45%{opacity:1;transform:translate(-50%,-50%) scale(1)}60%,100%{opacity:0;transform:translate(-50%,-50%) scale(3)}}
+@media(prefers-reduced-motion:reduce){.spectacle-comets,.spectacle-fracture,.spectacle-orb{display:none!important}}
