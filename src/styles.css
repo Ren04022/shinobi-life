@@ -378,5 +378,7 @@
 .spectacle:not(.variant-0){background:radial-gradient(ellipse at 50% 42%,var(--cold) 0%,var(--deep) 68%,#34445b 100%);animation:visible-scene var(--fx-time) both}
 .spectacle:not(.variant-0) .fx-nebula{background:radial-gradient(ellipse at 35% 40%,var(--hot),transparent 35%),radial-gradient(ellipse at 65% 60%,var(--cold),var(--deep) 75%);filter:blur(16px);opacity:.8;animation:modern-nebula var(--fx-time) both}
 .spectacle.mode-loss:not(.variant-0){background:radial-gradient(ellipse,#71839c,#35465e);--deep:#35465e}
-.spectacle.mode-revival:not(.variant-0) .fx-nebula{animation:modern-nebula var(--fx-time) both;filter:blur(16px)}
+.spectacle.mode-revival:not(.variant-0) .fx-nebula{animation:revive-bg var(--fx-time) both;filter:blur(16px)}
 @keyframes visible-scene{0%,100%{opacity:1;filter:none}}
+
+.spectacle.theme-birth .fx-city{clip-path:none;background:radial-gradient(ellipse at 50% 65%,var(--hot),transparent 35%),repeating-conic-gradient(from 15deg at 50% 65%,transparent 0deg 18deg,var(--cold) 19deg 20deg,transparent 21deg 36deg);opacity:.45}
