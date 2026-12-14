@@ -11,6 +11,15 @@ if(mod(v,3.)<1.){float arc=abs(r-(.48+.06*sin(a*6.+t)));c+=tint*.015/max(.015,ar
 if(mod(v,3.)>1.5){float b=abs(sin(a*3.+r*5.-t));c+=tint*pow(1.-b,35.)*.3;}
 for(int i=0;i<3;i++){float k=float(i);vec2 q=p*(18.+k*12.)+vec2(t*(1.+k),-t*(2.+k));vec2 cell=floor(q);vec2 f=fract(q)-.5;float h=hash(cell+k);float d=length(f);float star=exp(-d*d*95.)+ .018/(abs(f.x)+.018)*.018/(abs(f.y)+.018);c+=mix(tint,vec3(1.,.95,.82),.65)*star*step(.83-g*.025,h)*(.4+g*.15);}
 if(g>5.5)c+=.2*(.5+.5*cos(vec3(0.,2.,4.)+a*2.+r*8.-t));
+
+// Faceted rotating crystal, analytic ray intersection with an octahedron.
+vec2 cp=p-vec2(0.,.12);vec3 ro=vec3(0.,0.,3.4),rd=normalize(vec3(cp,-2.4));
+float ang=t*.65+v;mat3 rot=mat3(cos(ang),0.,sin(ang),0.,1.,0.,-sin(ang),0.,cos(ang));ro=rot*ro;rd=rot*rd;
+float nearT=0.,farT=20.;vec3 normal=vec3(0.);
+for(int j=0;j<8;j++){float f=float(j);vec3 nn=vec3(mod(f,2.)*2.-1.,mod(floor(f/2.),2.)*2.-1.,mod(floor(f/4.),2.)*2.-1.);float den=dot(nn,rd);float d=(.77-dot(nn,ro))/(abs(den)<.0001?.0001:den);if(den<-.0001){if(d>nearT){nearT=d;normal=normalize(nn);}}else if(den>.0001)farT=min(farT,d);}
+float appear=smoothstep(.4,1.2,t)*(1.-smoothstep(3.1,4.4,t));
+if(nearT<farT&&nearT>0.&&g>=2.){vec3 pos=ro+rd*nearT;vec3 light=normalize(vec3(-.7,.8,1.));float diff=max(0.,dot(normal,light));float spec=pow(max(0.,dot(reflect(-light,normal),-rd)),36.);float fres=pow(1.-abs(dot(normal,rd)),3.);float edge=pow(clamp(abs(pos.x)+abs(pos.y)+abs(pos.z),0.,1.),8.);vec3 metal=tint*(.22+diff*.95)+vec3(1.,.94,.8)*spec*2.+fres*tint*1.4;metal+=.13*cos(pos*24.+t*3.);c=mix(c,metal,appear*.94);}
+float flare=exp(-abs(cp.y)*95.)*exp(-abs(cp.x)*3.);c+=tint*flare*appear*(.15+g*.08);
 c+=tint*exp(-r*4.)*(.12+pulse*.18);c*=1.-.28*smoothstep(.5,1.4,r);gl_FragColor=vec4(1.-exp(-c*1.7),1.);}
 `;
 const colors=[[.38,.49,.68],[.15,.85,.54],[.15,.52,1],[1,.22,.09],[.68,.22,1],[1,.64,.13],[.4,.75,1]];
