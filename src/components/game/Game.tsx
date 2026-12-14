@@ -110,26 +110,10 @@ export function Game() {
     setBirth(next);
     setRevealed(6);
     setScreen("birth");
-    const rare = birthRows(next).filter(row => row.w <= 6).sort((a,b) => a.w-b.w);
-    if (rare.length) {
-      const w = rare[0].w;
-      const grade = w <= .2 ? 6 : w <= 1 ? 5 : w <= 2 ? 4 : 3;
-      sfx.jackpot();
-      showCut(grade === 6 ? "奇跡の誕生" : grade === 5 ? "伝説の血脈" : "希少な運命", rare.map(row => row.value).join("・"), toneFor(w), "jackpot", grade, "birth");
-    } else sfx.event();
+
   };
 
-  const revealNext = () => {
-    if (!birth) return;
-    const ws = birthRows(birth).map((r) => r.w);
-    const w = ws[revealed] ?? 100;
-    const t = toneFor(w);
-    if (t === "rainbow") { sfx.awaken(); showCut("神引き！", birthRows(birth)[revealed]?.value ?? "", "rainbow"); }
-    else if (t === "gold") sfx.jackpot();
-    else if (t === "aka") sfx.good();
-    else sfx.spin();
-    setRevealed((r) => r + 1);
-  };
+  const revealNext = () => { setRevealed(6); };
 
   const beginLife = () => {
     if (!birth || cutUntil.current > performance.now()) return;
@@ -245,7 +229,7 @@ export function Game() {
         {muted ? "♪ OFF" : "♪ ON"}
       </button>
       {screen === "title" && <Title onStart={startBirth} onDex={() => setScreen("dex")} save={save} />}
-      {screen === "birth" && birth && <BirthScreen cinematicActive={!!cutin} birth={birth} revealed={revealed} onNext={revealNext} onAll={() => { sfx.jackpot(); setRevealed(6); }} onBegin={beginLife} onReroll={startBirth} />}
+      {screen === "birth" && birth && <BirthScreen cinematicActive={!!cutin} birth={birth} revealed={revealed} onNext={revealNext} onAll={() => setRevealed(6)} onBegin={beginLife} onReroll={startBirth} />}
       {screen === "play" && run && (
         <Play cinematicActive={!!cutin} run={run} lastTier={lastTier} outcome={outcome} auto={auto} speed={speed} onSpin={advance} onAuto={toggleAuto} onSpeed={changeSpeed} onPick={pick} />
       )}
@@ -277,7 +261,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.4.4</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.4.5</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -473,7 +457,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.4.4（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.4.5（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
