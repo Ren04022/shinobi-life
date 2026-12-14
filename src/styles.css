@@ -386,3 +386,7 @@
 /* Birth is a static results screen, never an animated reveal. */
 .birth-static,.birth-static *,.birth-static *::before,.birth-static *::after{animation:none!important;transition:none!important;text-shadow:none!important;box-shadow:none!important}
 .birth-static .text-rainbow{background:none!important;color:#e9baff!important;-webkit-text-fill-color:#e9baff!important}
+
+.mode-revival .revival-blackout{position:absolute;inset:0;background:#000;z-index:45;pointer-events:none;animation:revival-blackout var(--fx-time) both}
+@keyframes revival-blackout{0%,28%{opacity:0}33%,44%{opacity:1}48%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.mode-revival .revival-blackout{display:none}}
