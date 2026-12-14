@@ -248,7 +248,7 @@ export function Game() {
         <div key={cutin.key} style={{ "--fx-time": `${cutin.ms}ms` } as React.CSSProperties} className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black" aria-live="polite">
           <div className="cg-full" role="img" aria-label={cutin.text+" "+cutin.sub}>
             <CGScene grade={cutin.grade} variant={cutin.variant} ms={cutin.ms} mode={cutin.mode}/>
-            <AnimeCut {...cutin}/>
+            <AnimeCut {...cutin} grade={cutin.mode === "reach" || cutin.mode === "loss" ? Math.min(cutin.grade, 2) : cutin.grade}/>
             {screen === "play" && (auto || speed === "skip") && <button className="cg-stop" onClick={toggleAuto}>AUTO解除</button>}
           </div>
         </div>
