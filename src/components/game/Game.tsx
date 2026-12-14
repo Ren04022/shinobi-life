@@ -92,10 +92,10 @@ export function Game() {
     const variant = mode !== "revival" && grade >= 5 && previousFx.current !== 0 && Math.random() < (grade === 6 ? .35 : .08) ? 0 : (variants[Math.floor(Math.random()*variants.length)] ?? pool[0]);
     previousFx.current = variant;
     const ms = mode === "revival" ? 7800 : mode === "reach" ? 3200 : [2200,2800,3800,5200,6500,7800,9500][grade];
-    sfx.spectacle(variant, ms, mode === "loss");
+    sfx.spectacle(variant, ms, mode === "loss", grade, mode === "revival");
     cutUntil.current = performance.now() + ms;
     setCutin({ fromSuccess: mode === "revival" && Math.random() < .5, grade, theme, reveal: Math.floor(Math.random()*(grade >= 4 ? 5 : 2)), variant, mode, text, sub, tone, key: Date.now() + Math.random(), ms });
-    cutTimer.current = window.setTimeout(() => { cutUntil.current = 0; setCutin(null); }, ms);
+    cutTimer.current = window.setTimeout(() => { cutUntil.current = 0; setCutin(null); if(mode === "revival" && runRef.current?.status === "playing" && !runRef.current?.event) startBgm(); }, ms);
   }, []);
 
   const toggleMute = () => {
@@ -222,7 +222,7 @@ export function Game() {
       sfx.awaken();
       const a = ABILITY_BY_ID[o.awakened[o.awakened.length - 1] ?? ""];
       showCut("覚醒", a?.name ?? "", "rainbow", "battle", /輪廻|六道|十尾|転生眼/.test(a?.name ?? "") ? 5 : 4, cur.event.id);
-    } else if (["UR", "EX", "SSR"].includes(o.rarity) && o.result === "success") { const revive = Math.random() < .35; if (revive) sfx.revival(); else sfx.jackpot(); showCut(revive ? "超大成功" : `報酬 ${o.rarity}`, `報酬 ${o.rarity}・全能力大幅上昇`, "rainbow", revive ? "revival" : "jackpot", o.rarity === "EX" ? 6 : o.rarity === "UR" ? 5 : 4, cur.event.id); }
+    } else if (["UR", "EX", "SSR"].includes(o.rarity) && o.result === "success") { const revive = Math.random() < .35; if (!revive) sfx.jackpot(); showCut(revive ? "超大成功" : `報酬 ${o.rarity}`, `報酬 ${o.rarity}・全能力大幅上昇`, "rainbow", revive ? "revival" : "jackpot", o.rarity === "EX" ? 6 : o.rarity === "UR" ? 5 : 4, cur.event.id); }
     else if (o.result === "success") { sfx.battle(); showCut(o.rarity === "SR" ? "報酬 SR" : "任務成功", cur.event.title, "gold", "battle", o.rarity === "SR" ? 3 : o.rarity === "R" ? 2 : 1, cur.event.id); }
     else { sfx.bad(); showCut("任務失敗", "生存", "aka", "loss"); }
     if (state.status !== "playing") finish(state);
@@ -260,7 +260,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.5.0</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.5.1</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -456,7 +456,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.5.0（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.5.1（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
