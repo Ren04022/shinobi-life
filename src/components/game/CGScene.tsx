@@ -1,7 +1,7 @@
 import {useEffect,useRef} from "react";
 const vertex = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const fragment = `precision mediump float;
-uniform vec2 res;uniform float t,g,v;
+uniform vec2 res;uniform float t,g,v,progress,mode;
 uniform vec3 tint;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
@@ -17,7 +17,7 @@ vec2 cp=p-vec2(0.,.12);vec3 ro=vec3(0.,0.,3.4),rd=normalize(vec3(cp,-2.4));
 float ang=t*.65+v;mat3 rot=mat3(cos(ang),0.,sin(ang),0.,1.,0.,-sin(ang),0.,cos(ang));ro=rot*ro;rd=rot*rd;
 float nearT=0.,farT=20.;vec3 normal=vec3(0.);
 for(int j=0;j<8;j++){float f=float(j);vec3 nn=vec3(mod(f,2.)*2.-1.,mod(floor(f/2.),2.)*2.-1.,mod(floor(f/4.),2.)*2.-1.);float den=dot(nn,rd);float d=(.77-dot(nn,ro))/(abs(den)<.0001?.0001:den);if(den<-.0001){if(d>nearT){nearT=d;normal=normalize(nn);}}else if(den>.0001)farT=min(farT,d);}
-float appear=smoothstep(.4,1.2,t)*(1.-smoothstep(3.1,4.4,t));
+float appear=smoothstep(.08,.22,progress)*(1.-smoothstep(.56,.72,progress));
 if(nearT<farT&&nearT>0.&&g>=2.){vec3 pos=ro+rd*nearT;vec3 light=normalize(vec3(-.7,.8,1.));float diff=max(0.,dot(normal,light));float spec=pow(max(0.,dot(reflect(-light,normal),-rd)),36.);float fres=pow(1.-abs(dot(normal,rd)),3.);float edge=pow(clamp(abs(pos.x)+abs(pos.y)+abs(pos.z),0.,1.),8.);vec3 metal=tint*(.22+diff*.95)+vec3(1.,.94,.8)*spec*2.+fres*tint*1.4;metal+=.13*cos(pos*24.+t*3.);c=mix(c,metal,appear*.94);}
 float flare=exp(-abs(cp.y)*95.)*exp(-abs(cp.x)*3.);c+=tint*flare*appear*(.15+g*.08);
 
@@ -30,13 +30,13 @@ vec3 iridescent=.5+.5*cos(vec3(0.,2.1,4.2)+p.x*5.+t+v);
 c+=mix(tint,iridescent,clamp((g-3.)*.24,0.,1.))*exp(-ribbon*17.)*(.16+g*.055);
 if(g>=4.){for(int j=0;j<4;j++){float f=float(j);vec2 ghost=p-vec2((f-1.5)*.23,(f-1.5)*.13);float d=length(ghost);c+=iridescent*exp(-abs(d-.035-f*.012)*95.)*.12;}}
 float glint=pow(max(0.,cos(a*8.+t*.8)),70.)*exp(-r*2.5);c+=vec3(1.,.9,.7)*glint*(.08+g*.045);
-c+=tint*exp(-r*4.)*(.12+pulse*.18);c*=1.-.28*smoothstep(.5,1.4,r);gl_FragColor=vec4(1.-exp(-c*1.7),1.);}
+float portal=abs(r-(.35+.12*sin(t*.8)));float runes=pow(max(0.,cos(a*24.+t)),8.);if(mod(v,4.)>1.)c+=tint*exp(-portal*65.)*(.4+runes)*(.5+g*.12);float revealBurst=exp(-abs(progress-.72)*20.);c+=tint*exp(-r*2.)*revealBurst*(.3+g*.2);c+=tint*exp(-r*4.)*(.12+pulse*.18);c*=1.-.28*smoothstep(.5,1.4,r);if((mode>1.5&&mode<2.5&&progress>.33&&progress<.46)||(mode>2.5&&mode<3.5&&progress<.13))c=vec3(0.);gl_FragColor=vec4(1.-exp(-c*1.7),1.);}
 `;
 const colors=[[.38,.49,.68],[.15,.85,.54],[.15,.52,1],[1,.22,.09],[.68,.22,1],[1,.64,.13],[.4,.75,1]];
-export function CGScene({grade,variant}:{grade:number;variant:number}){
+export function CGScene({grade,variant,ms=5000,mode="battle"}:{grade:number;variant:number;ms?:number;mode?:string}){
  const ref=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{const canvas=ref.current;if(!canvas)return;const gl=canvas.getContext("webgl",{alpha:false,antialias:false});if(!gl)return;
  const compile=(type:number,src:string)=>{const s=gl.createShader(type)!;gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);return null;}return s;};
- const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);if(!vs||!fs)return;const program=gl.createProgram()!;gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(program,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);const u=(n:string)=>gl.getUniformLocation(program,n);gl.uniform1f(u("g"),grade);gl.uniform1f(u("v"),variant);gl.uniform3fv(u("tint"),colors[grade]||colors[1]);let raf=0;const start=performance.now();const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;const frame=(now:number)=>{const w=Math.min(720,Math.round(canvas.clientWidth*1.5)),h=Math.min(1200,Math.round(canvas.clientHeight*1.5));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.uniform2f(u("res"),w,h);gl.uniform1f(u("t"),reduced?1:(now-start)/1000);gl.drawArrays(gl.TRIANGLES,0,3);if(!reduced)raf=requestAnimationFrame(frame);};raf=requestAnimationFrame(frame);return()=>{cancelAnimationFrame(raf);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);};},[grade,variant]);
+ const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);if(!vs||!fs)return;const program=gl.createProgram()!;gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(program,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);const u=(n:string)=>gl.getUniformLocation(program,n);gl.uniform1f(u("g"),grade);gl.uniform1f(u("v"),variant);gl.uniform1f(u("mode"),mode==="revival"?2:variant===0?3:0);gl.uniform3fv(u("tint"),colors[grade]||colors[1]);let raf=0;const start=performance.now();const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;const frame=(now:number)=>{const w=Math.min(720,Math.round(canvas.clientWidth*1.5)),h=Math.min(1200,Math.round(canvas.clientHeight*1.5));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.uniform2f(u("res"),w,h);gl.uniform1f(u("t"),reduced?1:(now-start)/1000);gl.uniform1f(u("progress"),reduced? .85:Math.min(1,(now-start)/ms));gl.drawArrays(gl.TRIANGLES,0,3);if(!reduced)raf=requestAnimationFrame(frame);};raf=requestAnimationFrame(frame);return()=>{cancelAnimationFrame(raf);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);};},[grade,variant,ms,mode]);
  return <canvas ref={ref} className="cg-scene" aria-hidden="true"/>;
 }
