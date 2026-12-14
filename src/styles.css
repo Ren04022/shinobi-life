@@ -400,3 +400,8 @@
 .cg-full .cg-scene,.cg-full .cg-titles{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.cg-full .cg-titles{z-index:2}
 
 .play-screen{position:relative}.play-screen:has(.event-inline) .play-content{flex:0 0 auto!important;overflow:visible!important}.play-screen:has(.event-inline) .play-content>:not(.play-stats){display:none!important}.play-screen:has(.event-inline) .play-controls{display:none!important}.play-screen .event-inline{position:relative!important;inset:auto!important;z-index:10;flex:1;min-height:0;overflow:auto;background:transparent;padding-bottom:env(safe-area-inset-bottom)}.event-inline .event-card{max-height:none!important;overflow:visible!important;margin:0!important}.event-inline .event-choices{max-height:none!important;overflow:visible!important}.event-auto{margin-top:5px;width:100%}.cg-stop{position:absolute;z-index:5;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);pointer-events:auto;background:#182338;color:#fff;border:1px solid #e4c47b;border-radius:8px;padding:12px 24px;font-weight:bold}
+
+/* v056 */
+.cg-full{inset:0 auto;left:50%;transform:translateX(-50%);width:min(100%,480px);height:100%;height:100dvh;max-height:100%;background:radial-gradient(ellipse at 50% 45%,#294363,#101827 70%);}
+.cg-full .cg-titles,.cg-full .cg-scene{width:100%;height:100%;}
+.cg-stop{bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:44px;white-space:nowrap;}
