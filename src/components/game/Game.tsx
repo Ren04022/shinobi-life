@@ -83,11 +83,11 @@ export function Game() {
 
   const showCut = useCallback((text: string, sub: string, tone: Tone, mode: CutIn["mode"] = "jackpot", gradeOverride?: number, theme = "training") => {
     window.clearTimeout(cutTimer.current);
-    const grade = gradeOverride ?? (mode === "loss" ? 0 : mode === "reach" ? 2 : text === "神域覚醒" ? 6 : text === "極限覚醒" ? 5 : text === "超覚醒" ? 4 : text === "大当たり" || text === "確変突入" ? 3 : text === "大成功" ? 2 : 1);
-    const pools = [[0,6],[0,3,6],[0,3,4,6],[1,3,4,6,8],[1,5,8,9,10],[2,5,8,9,10],[2,7,10,11]];
+    const grade = gradeOverride ?? (mode === "loss" ? 0 : mode === "reach" ? 2 : /神域/.test(text) ? 6 : /極限/.test(text) ? 5 : text === "超覚醒" ? 4 : text === "大当たり" || text === "確変突入" ? 3 : text === "大成功" ? 2 : 1);
+    const pools = [[6,3],[3,6],[3,4,6],[1,3,4,6,8],[1,5,8,9,10],[2,5,8,9,10],[2,7,10,11]];
     const pool = pools[grade] ?? pools[1];
     const variants = pool.filter(v => v !== previousFx.current);
-    const variant = variants[Math.floor(Math.random()*variants.length)] ?? pool[0];
+    const variant = grade >= 5 && previousFx.current !== 0 && Math.random() < (grade === 6 ? .35 : .08) ? 0 : (variants[Math.floor(Math.random()*variants.length)] ?? pool[0]);
     previousFx.current = variant;
     const ms = mode === "revival" ? 6500 : mode === "reach" ? 3200 : [2200,2800,3800,5200,6500,7800,9500][grade];
     sfx.spectacle(variant, ms, mode === "loss");
@@ -269,7 +269,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.4.1</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.4.2</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -461,7 +461,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.4.1（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.4.2（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
