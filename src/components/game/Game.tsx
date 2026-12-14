@@ -245,7 +245,7 @@ export function Game() {
       )}
       {screen === "dex" && <DexScreen save={save} onBack={() => setScreen(run && run.status !== "playing" ? "result" : "title")} />}
       {cutin && screen !== "birth" && (
-        <div key={cutin.key} style={{ "--fx-time": `${cutin.ms}ms` } as React.CSSProperties} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
+        <div key={cutin.key} style={{ "--fx-time": `${cutin.ms}ms` } as React.CSSProperties} className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black" aria-live="polite">
           <div className="cg-full" role="img" aria-label={cutin.text+" "+cutin.sub}>
             <CGScene grade={cutin.grade} variant={cutin.variant} ms={cutin.ms} mode={cutin.mode}/>
             <AnimeCut {...cutin}/>
