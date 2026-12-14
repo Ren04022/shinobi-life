@@ -12,8 +12,8 @@ type Screen = "title" | "birth" | "play" | "result" | "dex";
 type Tone = "normal" | "aka" | "gold" | "rainbow";
 const SPEEDS = [
   { id: "1", label: "×1", ms: 650 },
-  { id: "2", label: "×2", ms: 320 },
-  { id: "5", label: "×5", ms: 110 },
+  { id: "2", label: "×2", ms: 325 },
+  { id: "5", label: "×5", ms: 130 },
   { id: "skip", label: "SKIP", ms: 0 },
 ] as const;
 type SpeedId = (typeof SPEEDS)[number]["id"];
@@ -31,7 +31,7 @@ function useCountUp(target: number, ms = 500) {
     const a = from.current;
     let raf = 0;
     const step = (t: number) => {
-      const p = Math.min(1, (t - start) / ms);
+      const p = ms === 0 ? 1 : Math.min(1, (t - start) / ms);
       const cur = a + (target - a) * (1 - Math.pow(1 - p, 3));
       setV(cur);
       from.current = cur;
@@ -68,14 +68,25 @@ export function Game() {
   const [save, setSave] = useState<Save>(emptySave());
   const [copied, setCopied] = useState(false);
   const runRef = useRef<RunState | null>(null);
-  runRef.current = run;
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
+  const nextSpinAt = useRef(0);
+  const cutTimer = useRef<number | undefined>(undefined);
+  const cutUntil = useRef(0);
+  const autoRef = useRef(false);
+  autoRef.current = auto;
 
   useEffect(() => setSave(loadSave()), []);
   useEffect(() => () => stopBgm(), []);
 
   const showCut = useCallback((text: string, sub: string, tone: Tone) => {
-    setCutin({ text, sub, tone, key: Date.now() });
-    window.setTimeout(() => setCutin((c) => (c && c.text === text ? null : c)), 1400);
+    window.clearTimeout(cutTimer.current);
+    const rate = speedRef.current;
+    if (rate === "skip") { cutUntil.current = 0; setCutin(null); return; }
+    const ms = 1400 / Number(rate);
+    cutUntil.current = performance.now() + ms;
+    setCutin({ text, sub, tone, key: Date.now() + Math.random() });
+    cutTimer.current = window.setTimeout(() => { cutUntil.current = 0; setCutin(null); }, ms);
   }, []);
 
   const toggleMute = () => {
@@ -107,7 +118,10 @@ export function Game() {
 
   const beginLife = () => {
     if (!birth) return;
-    setRun(newRun(birth));
+    const initial = newRun(birth);
+    runRef.current = initial;
+    nextSpinAt.current = 0;
+    setRun(initial);
     setOutcome(null);
     setLastTier(null);
     setAuto(false);
@@ -122,7 +136,7 @@ export function Game() {
       return n;
     });
     setAuto(false);
-    window.setTimeout(() => setScreen("result"), st.status === "won" ? 1500 : 900);
+    window.setTimeout(() => setScreen("result"), speedRef.current === "skip" ? 0 : (st.status === "won" ? 1500 : 900) / Number(speedRef.current));
   }, []);
 
   const doSpin = useCallback((silent = false) => {
@@ -142,35 +156,48 @@ export function Game() {
     return state;
   }, [showCut]);
 
-  const spinOnce = () => {
-    setOutcome(null);
-    const s = doSpin(speed === "skip");
-    if (s) setRun(s);
+  const changeSpeed = (v: SpeedId) => {
+    speedRef.current = v;
+    nextSpinAt.current = 0;
+    cutUntil.current = 0;
+    window.clearTimeout(cutTimer.current);
+    setCutin(null);
+    setSpeed(v);
   };
-
-  // AUTO
+  const advance = useCallback(() => {
+    const cur = runRef.current;
+    if (!cur || cur.event || cur.status !== "playing") return;
+    const rate = speedRef.current;
+    if (rate !== "skip" && performance.now() < Math.max(nextSpinAt.current, cutUntil.current)) return;
+    setOutcome(null);
+    if (rate === "skip") {
+      for (let i = 0; i < MAX_SPIN; i++) {
+        const st = doSpin(true);
+        if (!st || st.event || st.status !== "playing") break;
+      }
+      setLastTier(null);
+      setRun(runRef.current);
+    } else {
+      const st = doSpin();
+      nextSpinAt.current = performance.now() + (SPEEDS.find(x => x.id === rate)?.ms ?? 650);
+      if (st) setRun(st);
+    }
+  }, [doSpin]);
+  const toggleAuto = () => {
+    autoRef.current = !autoRef.current;
+    setAuto(autoRef.current);
+  };
   useEffect(() => {
     if (!auto || !run || run.event || run.status !== "playing" || screen !== "play") return;
-    const sp = SPEEDS.find((s) => s.id === speed);
-    if (speed === "skip") {
-      let s: RunState | null = run;
-      let last: RunState | null = null;
-      while (s && !s.event && s.status === "playing") { last = s; s = doSpin(true); }
-      if (s && s !== run) setRun(s); else if (last && last !== run) setRun(last);
-      setAuto(false);
-      return;
-    }
-    const t = window.setTimeout(() => {
-      setOutcome(null);
-      const s = doSpin();
-      if (s) setRun(s);
-    }, (sp?.ms ?? 600) + (cutin ? 900 : 0));
+    const delay = speed === "skip" ? 0 : Math.max(0, nextSpinAt.current - performance.now(), cutUntil.current - performance.now());
+    const t = window.setTimeout(() => { if (autoRef.current) advance(); }, Math.ceil(delay) + 1);
     return () => window.clearTimeout(t);
-  }, [auto, run, speed, doSpin, screen, cutin]);
-
+  }, [auto, run, speed, screen, cutin, advance]);
   const pick = (i: number) => {
-    if (!run) return;
-    const { state, outcome: o } = choose(run, i, rng);
+    const cur = runRef.current;
+    if (!cur?.event || cur.status !== "playing") return;
+    const { state, outcome: o } = choose(cur, i, rng);
+    runRef.current = state;
     setRun(state);
     setOutcome(o);
     if (o.result === "death" || state.status === "dead") { sfx.bad(); }
@@ -193,14 +220,14 @@ export function Game() {
       {screen === "title" && <Title onStart={startBirth} onDex={() => setScreen("dex")} save={save} />}
       {screen === "birth" && birth && <BirthScreen birth={birth} revealed={revealed} onNext={revealNext} onAll={() => { sfx.jackpot(); setRevealed(6); }} onBegin={beginLife} onReroll={startBirth} />}
       {screen === "play" && run && (
-        <Play run={run} lastTier={lastTier} outcome={outcome} auto={auto} speed={speed} onSpin={spinOnce} onAuto={() => setAuto((a) => !a)} onSpeed={setSpeed} onPick={pick} />
+        <Play run={run} lastTier={lastTier} outcome={outcome} auto={auto} speed={speed} onSpin={advance} onAuto={toggleAuto} onSpeed={changeSpeed} onPick={pick} />
       )}
       {screen === "result" && run && (
         <Result run={run} copied={copied} onCopy={() => { void navigator.clipboard?.writeText(shareText(run)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }); }} onRetry={startBirth} onDex={() => setScreen("dex")} />
       )}
       {screen === "dex" && <DexScreen save={save} onBack={() => setScreen(run && run.status !== "playing" ? "result" : "title")} />}
       {cutin && (
-        <div key={cutin.key} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
+        <div key={cutin.key} style={{ "--cut-rate": speed === "skip" ? 1 : 1 / Number(speed) } as React.CSSProperties} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
           <div className={`cinematic ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}><svg viewBox="0 0 360 640" className="cinematic-art" preserveAspectRatio="xMidYMid slice"><g className="rays">{Array.from({length:24},(_,i)=><path key={i} d="M180 320 L170 -400 L190 -400 Z" transform={`rotate(${i*15} 180 320)`} fill="currentColor" opacity=".35"/>)}</g><g className="ninja"><path d="M90 560 L120 380 145 345 125 280 135 205 180 170 225 205 235 280 215 345 240 380 270 560Z" fill="#101020" stroke="currentColor" strokeWidth="4"/><path d="M130 235 L230 235 235 260 125 260Z" fill="#9ca3af"/><path d="M137 280 Q155 260 175 280 Q155 300 137 280 M185 280 Q205 260 223 280 Q205 300 185 280" fill="currentColor"/><path d="M130 310 L230 310 215 345 145 345Z" fill="#29213d"/></g><g className="eye"><path d="M20 320 Q180 180 340 320 Q180 460 20 320Z" fill="#100c20" stroke="currentColor" strokeWidth="6"/><circle cx="180" cy="320" r="64" fill="currentColor"/><circle cx="180" cy="320" r="42" fill="none" stroke="#160d24" strokeWidth="7"/><circle cx="180" cy="320" r="15" fill="#160d24"/></g><g className="sparks">{Array.from({length:32},(_,i)=><circle key={i} cx={(i*73)%360} cy={(i*137)%640} r={2+i%5} fill="currentColor" style={{animationDelay:`${i%8*0.06}s`}}/>)}</g></svg><div className={`anim-cutin w-[130%] border-y-4 py-6 text-center ${cutin.tone === "rainbow" ? "glow-rainbow border-kin bg-sumi" : "border-kin bg-aka"}`}>
             <div className={`font-serif text-5xl font-black tracking-[0.2em] ${cutin.tone === "rainbow" ? "text-rainbow" : "text-kin"}`}>{cutin.text}</div>
             <div className="mt-1 font-dot text-lg text-washi">{cutin.sub}</div>
@@ -217,7 +244,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.1</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.2</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -294,7 +321,7 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
   onSpin: () => void; onAuto: () => void; onSpeed: (s: SpeedId) => void; onPick: (i: number) => void;
 }) {
   const p = power(run.stats);
-  const shown = useCountUp(p, 600);
+  const shown = useCountUp(p, speed === "skip" ? 0 : 600 / Number(speed));
   const kk = run.kakuhen > 0;
   const age = ageAt(run.spin);
   const ended = run.status !== "playing";
@@ -360,21 +387,21 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
 
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md border-t-2 border-kin bg-sumi px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mb-2 grid grid-cols-[auto_minmax(0,1fr)] gap-2">
-          <Btn onClick={onAuto} variant={auto ? "aka" : "ghost"} disabled={ended}>{auto ? "AUTO中" : "AUTO"}</Btn>
+          <Btn onClick={onAuto} variant={auto ? "aka" : "ghost"} disabled={ended}>{auto ? "AUTO停止" : "AUTO開始"}</Btn>
           <div className="grid grid-cols-4 gap-1" role="group" aria-label="速度">
             {SPEEDS.map((s) => (
               <button key={s.id} type="button" onClick={() => onSpeed(s.id)} aria-pressed={speed === s.id} className={`min-h-11 rounded-sm border font-dot text-sm ${speed === s.id ? "border-kin bg-kin text-sumi" : "border-border text-washi"}`}>{s.label}</button>
             ))}
           </div>
         </div>
-        <Btn onClick={onSpin} disabled={ended || !!run.event} className="glow-kin min-h-16 w-full text-2xl">修行する（回転）</Btn>
+        <Btn onClick={onSpin} disabled={ended || !!run.event || auto} className="glow-kin min-h-16 w-full text-2xl">{auto ? "自動修行中" : speed === "skip" ? "次のイベントまで進む" : "修行する（回転）"}</Btn>
       </div>
 
       {run.event && !ended && (
         <div className="fixed inset-0 z-40 flex items-start justify-center bg-sumi/80 px-3 pt-8 pb-40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ev-title">
           <div className="anim-pop w-full max-w-md rounded-sm border-2 border-kin bg-background p-4">
             <h3 id="ev-title" className="font-serif text-xl font-black text-kin">{run.event.title}</h3>
-            <p className="mt-1 text-sm text-washi">{run.event.text}</p>
+            <p className="mt-1 text-sm text-washi">{run.event.text}</p>{auto && <p className="mt-2 text-xs text-kin">AUTO一時停止中・選択後に自動再開</p>}
             <div className="mt-3 flex max-h-[45dvh] flex-col gap-2 overflow-y-auto">
               {run.event.choices.map((c, i) => {
                 const a = adjusted(run, c);
@@ -409,7 +436,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.3.1（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.3.2（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
