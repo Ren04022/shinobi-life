@@ -224,10 +224,10 @@ export function spin(prev: RunState, rng: Rng): { state: RunState; result: SpinR
 // ---- イベント ----
 const AVOID = (reward = 0.3): Choice => ({ label: "回避する", desc: "安全に見送る", success: 100, fail: 0, death: 0, reward });
 function std(label: string, desc: string, reward: number, effect?: string): Choice {
-  return { label, desc, success: 75, fail: 24.7, death: 0.3, reward, ...(effect ? { effect } : {}) };
+  return { label, desc, success: 95, fail: 5, death: 0, reward, ...(effect ? { effect } : {}) };
 }
 function risky(label: string, desc: string, reward: number, effect?: string): Choice {
-  return { label, desc, success: 50, fail: 47, death: 3, reward, ...(effect ? { effect } : {}) };
+  return { label, desc, success: 70, fail: 27, death: 3, reward, ...(effect ? { effect } : {}) };
 }
 
 export function rewardScale(st: RunState): number {
@@ -415,11 +415,13 @@ export function luck(st: RunState): number {
 /** 表示用の確率（運補正後） */
 export function adjusted(st: RunState, c: Choice): { success: number; fail: number; death: number } {
   if (c.effect === "final" || c.success >= 100) return { success: c.success, fail: c.fail, death: c.death };
-  const success = Math.min(99, c.success + luck(st));
+  const success = Math.min(99, (c.death > 0 ? Math.max(70,c.success) : Math.max(95,c.success)) + luck(st));
   const deathMul = st.path === "akatsuki" || st.path === "rogue" ? 1.5 : 1;
   const death = Math.round(Math.min(100 - success, c.death * deathMul) * 10) / 10;
   return { success, fail: Math.round((100 - success - death) * 10) / 10, death };
 }
+
+export function rewardOdds(c: Choice): number[] { return c.label === "回避する" ? [100,0,0,0,0,0] : c.death > 0 ? [40,25,20,11,3.5,.5] : [76,15,6,2.5,.45,.05]; }
 
 export interface ChoiceOutcome {
   result: "success" | "fail" | "death";
@@ -461,7 +463,8 @@ export function choose(prev: RunState, index: number, rng: Rng): { state: RunSta
   }
   st.eventsCleared++;
   const base = (20 + st.spin * 2) * c.reward;
-  const rar = pickWeighted(REWARD_RARITY, rng);
+  const weights = rewardOdds(c);
+  const rar = pickWeighted(REWARD_RARITY.map((r,i)=>({...r,w:weights[i]})), rng);
   out.rarity = rar.id;
   out.gains = addStats(st, base + rar.bonus, totalMult(st) * rewardScale(st));
   if (rar.id !== "なし") log(st, `報酬【${rar.id}】全能力+${rar.bonus}`, rar.id === "R" ? "good" : rar.id === "SR" ? "gold" : "rainbow");
