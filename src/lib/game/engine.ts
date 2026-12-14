@@ -285,6 +285,9 @@ function randomEvent(st: RunState, rng: Rng): GameEvent | null {
   push(3, () => ({ id: "train", title: "秘密の修行", text: "山奥で己を鍛える機会を得た。", choices: [std("限界まで鍛える", "能力上昇", 1), risky("禁じられた修行", "大きく上昇", 2.2), AVOID()] }));
   push(3, () => ({ id: "mission", title: "突発任務", text: "国境付近で不審な影。追うか？", choices: [std("追跡する", "能力上昇", 1.1), risky("単独で殲滅", "大きく上昇", 2.4), AVOID()] }));
   push(2, () => bondEvent(st, rng));
+  push(2, () => ({ id: "scroll_trial", title: "秘伝の巻物", text: "古い巻物に修行の極意が記されている。", choices: [{label:"解読する",desc:"安全に能力上昇",success:100,fail:0,death:0,reward:0.9}, AVOID()] }));
+  push(2, () => ({ id: "rival_trial", title: "ライバルとの競争", text: "同世代の忍が勝負を挑んできた。", choices: [{label:"勝負を受ける",desc:"成功で能力上昇・死亡なし",success:80,fail:20,death:0,reward:1.2}, AVOID()] }));
+  if(age >= 13) push(2, () => ({ id: "chakra_trial", title: "チャクラの限界", text: "新たな力を引き出す機会が訪れた。", choices: [{label:"集中する",desc:"成功で能力上昇・死亡なし",success:85,fail:15,death:0,reward:1.5}, AVOID()] }));
   if (st.birth.bloodline.id === "uchiha" && !has(st, "sharingan"))
     push(4, () => ({ id: "emotion", title: "仲間の危機", text: "目の前で仲間が倒れた。瞳の奥が熱い。", important: true, choices: [std("守るために力を求める", "成功で写輪眼開眼", 0.8, "ability:sharingan"), AVOID()] }));
   if (hasExact(st, "mangekyo") && !has(st, "eternal"))
@@ -400,7 +403,7 @@ function finalEvent(st: RunState): GameEvent {
 
 function nextEvent(st: RunState, rng: Rng): GameEvent | null {
   if (FIXED_SPINS.includes(st.spin) || st.spin === MASTER_SPIN || st.spin === PATH_SPIN) return fixedEvent(st, rng);
-  const rate = st.path === "wander" ? 25 : 15;
+  const rate = st.path === "wander" ? 45 : 35;
   if (rng() * 100 < rate) return randomEvent(st, rng);
   return null;
 }
