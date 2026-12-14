@@ -165,7 +165,7 @@ export function Game() {
     const cur = runRef.current;
     if (!cur || cur.event || cur.status !== "playing") return;
     const rate = speedRef.current;
-    if (performance.now() < Math.max(nextSpinAt.current, cutUntil.current)) return;
+    if (performance.now() + 2 < Math.max(nextSpinAt.current, cutUntil.current)) return;
     setOutcome(null);
     if (rate === "skip") {
       for (let i = 0; i < 1; i++) {
@@ -221,7 +221,7 @@ export function Game() {
       {screen === "title" && <Title onStart={startBirth} onDex={() => setScreen("dex")} save={save} />}
       {screen === "birth" && birth && <BirthScreen birth={birth} revealed={revealed} onNext={revealNext} onAll={() => { sfx.jackpot(); setRevealed(6); }} onBegin={beginLife} onReroll={startBirth} />}
       {screen === "play" && run && (
-        <Play run={run} lastTier={lastTier} outcome={outcome} auto={auto} speed={speed} onSpin={advance} onAuto={toggleAuto} onSpeed={changeSpeed} onPick={pick} />
+        <Play cinematicActive={!!cutin} run={run} lastTier={lastTier} outcome={outcome} auto={auto} speed={speed} onSpin={advance} onAuto={toggleAuto} onSpeed={changeSpeed} onPick={pick} />
       )}
       {screen === "result" && run && (
         <Result run={run} copied={copied} onCopy={() => { void navigator.clipboard?.writeText(shareText(run)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }); }} onRetry={startBirth} onDex={() => setScreen("dex")} />
@@ -323,8 +323,8 @@ function BirthScreen({ birth, revealed, onNext, onAll, onBegin, onReroll }: { bi
   );
 }
 
-function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, onPick }: {
-  run: RunState; lastTier: { tier: number; key: number } | null; outcome: ChoiceOutcome | null; auto: boolean; speed: SpeedId;
+function Play({ cinematicActive, run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, onPick }: {
+  cinematicActive: boolean; run: RunState; lastTier: { tier: number; key: number } | null; outcome: ChoiceOutcome | null; auto: boolean; speed: SpeedId;
   onSpin: () => void; onAuto: () => void; onSpeed: (s: SpeedId) => void; onPick: (i: number) => void;
 }) {
   const p = power(run.stats);
@@ -405,7 +405,7 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
       </div>
 
       {run.event && !ended && (
-        <div className="event-overlay fixed inset-0 z-[60] flex items-start justify-center bg-sumi/90 px-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+        <div className="event-overlay fixed inset-0 z-40 flex items-start justify-center bg-sumi/90 px-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ev-title">
           <div className="event-card anim-pop w-full max-w-md rounded-sm border-2 border-kin bg-background">
             <h3 id="ev-title" className="font-serif text-xl font-black text-kin">{run.event.title}</h3>
             <p className="mt-1 text-sm text-washi">{run.event.text}</p>{auto && <p className="mt-2 text-xs text-kin">AUTO一時停止中・選択後に自動再開</p>}<div className="grid grid-cols-4 gap-1 mt-2" aria-label="イベント中の速度変更">{SPEEDS.map(v => <button key={v.id} type="button" onClick={()=>onSpeed(v.id)} aria-pressed={speed===v.id} className={`min-h-9 rounded border text-xs ${speed===v.id ? "bg-kin text-sumi" : "border-border text-washi"}`}>{v.label}</button>)}</div>
@@ -413,7 +413,7 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
               {run.event.choices.map((c, i) => {
                 const a = adjusted(run, c);
                 return (
-                  <button key={c.label} type="button" onClick={() => onPick(i)} className="event-choice rounded-sm border-2 border-border bg-sumi px-2 text-left active:border-kin">
+                  <button key={c.label} type="button" disabled={cinematicActive} onClick={() => onPick(i)} className="event-choice rounded-sm border-2 border-border bg-sumi px-2 text-left active:border-kin">
                     <div className="font-bold text-washi">{c.label}</div>
                     <div className="text-xs text-muted-foreground">{c.desc}</div>
                     {a.success < 100 && (
