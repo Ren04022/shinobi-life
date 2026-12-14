@@ -406,3 +406,6 @@
 .cg-full{inset:0;left:0;transform:none;width:100%;height:100%;height:100dvh;max-height:none;isolation:isolate;background:radial-gradient(ellipse at 50% 45%,#294363,#101827 70%);}
 .cg-full .cg-titles,.cg-full .cg-scene{width:100%;height:100%;}
 .cg-stop{bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:44px;white-space:nowrap;}
+
+/* v066 full-screen cinematics */
+.cg-full{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;overflow:hidden;isolation:isolate;background:#07050e}.cg-full .cg-titles,.cg-full .cg-scene{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;max-height:none}.fx-preview-panel{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(94vw,480px);padding:12px;background:#110d20ed;color:#ffe6a0;border:1px solid #ad804e;border-radius:12px;text-align:center;box-shadow:0 0 24px #000}.fx-preview-panel>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.fx-preview-panel button{min-height:44px;border:1px solid #a16baf;border-radius:6px;color:#fff;background:linear-gradient(145deg,#4e1e5d,#201637);font-weight:800}

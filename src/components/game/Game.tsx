@@ -8,7 +8,7 @@ import { setMuted, sfx, startBgm, stopBgm } from "@/lib/game/audio";
 import { emptySave, loadSave, recordRun, writeSave, type Save } from "@/lib/game/storage";
 import { PixelScene } from "./PixelScene";
 import { CGScene } from "./CGScene";
-import { AnimeCut } from "./AnimeCut";
+import { AnimeCut, preloadCutArt } from "./AnimeCut";
 
 type Screen = "title" | "birth" | "play" | "result" | "dex";
 type Tone = "normal" | "aka" | "gold" | "rainbow";
@@ -80,7 +80,7 @@ export function Game() {
   const autoRef = useRef(false);
 
 
-  useEffect(() => setSave(loadSave()), []);
+  useEffect(() => {setSave(loadSave());preloadCutArt();}, []);
   useEffect(() => () => stopBgm(), []);
 
   const showCut = useCallback((text: string, sub: string, tone: Tone, mode: CutIn["mode"] = "jackpot", gradeOverride?: number, theme = "training") => {
@@ -237,6 +237,12 @@ export function Game() {
         {muted ? "♪ OFF" : "♪ ON"}
       </button>
       {screen === "title" && <Title onStart={startBirth} onDex={() => setScreen("dex")} save={save} />}
+      {screen === "title" && new URLSearchParams(window.location.search).has("fx") && !cutin && (
+        <div className="fx-preview-panel" aria-label="演出テスト">
+          <strong>Ver.0.66 演出テスト</strong>
+          <div>{[["緊急任務",2],["任務成功",1],["大当たり",3],["超覚醒",4],["極限覚醒",5],["神域解放",6]].map(([label,level])=><button key={label} type="button" onClick={()=>showCut(String(label),"演出テスト・セーブには影響しません","rainbow",level===2?"reach":level===1?"battle":"jackpot",Number(level))}>{label}</button>)}</div>
+        </div>
+      )}
       {screen === "birth" && birth && <BirthScreen cinematicActive={!!cutin} birth={birth} revealed={revealed} onNext={revealNext} onAll={() => setRevealed(6)} onBegin={beginLife} onReroll={startBirth} />}
       {screen === "play" && run && (
         <Play cinematicActive={!!cutin} run={run} lastTier={lastTier} outcome={outcome} auto={auto || speed === "skip"} speed={speed} onSpin={advance} onAuto={toggleAuto} onSpeed={changeSpeed} onPick={pick} />
@@ -250,6 +256,7 @@ export function Game() {
           <div className="cg-full" role="img" aria-label={cutin.text+" "+cutin.sub}>
             <CGScene grade={cutin.grade} variant={cutin.variant} ms={cutin.ms} mode={cutin.mode}/>
             <AnimeCut {...cutin} grade={cutin.mode === "reach" || cutin.mode === "loss" ? Math.min(cutin.grade, 2) : cutin.grade}/>
+            {screen === "title" && new URLSearchParams(window.location.search).has("fx") && <button className="cg-stop" onClick={()=>{window.clearTimeout(cutTimer.current);cutUntil.current=0;setCutin(null);}}>演出終了</button>}
             {screen === "play" && (auto || speed === "skip") && <button className="cg-stop" onClick={toggleAuto}>AUTO解除</button>}
           </div>
         </div>
@@ -264,7 +271,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.65</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.66</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
