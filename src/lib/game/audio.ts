@@ -43,6 +43,9 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = "
 const SCALE = [293.7, 311.1, 392, 440, 466.2, 587.3, 622.3, 784];
 
 export const sfx = {
+  reach: () => { [180,240,180,360].forEach((f,i)=>tone(f,i*.19,.17,"sawtooth",.08)); tone(65,.8,.7,"sine",.2); },
+  battle: () => { [100,150,220,330,440,660,880].forEach((f,i)=>tone(f,i*.12,.2,"triangle",.1)); tone(55,1.8,.8,"sine",.25); [440,554,659,880].forEach(f=>tone(f,2,.65,"triangle",.08)); },
+  revival: () => { tone(110,0,.8,"triangle",.12); tone(55,1.6,.6,"sine",.18); [220,330,440,660,880,1320].forEach((f,i)=>tone(f,2.3+i*.14,.35,"sawtooth",.07)); [440,554,659,880].forEach(f=>tone(f,3.6,1,"triangle",.1)); },
   tap: () => tone(880, 0, 0.05, "square", 0.05),
   spin: () => { tone(220, 0, 0.06, "triangle", 0.1); tone(330, 0.04, 0.06, "triangle", 0.08); },
   good: () => [0, 2, 5].forEach((n, i) => tone(SCALE[n] ?? 440, i * 0.06, 0.18, "square", 0.08)),
