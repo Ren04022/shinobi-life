@@ -284,28 +284,28 @@ function randomEvent(st: RunState, rng: Rng): GameEvent | null {
   const push = (w: number, f: () => GameEvent | null) => { for (let i = 0; i < w; i++) opts.push(f); };
   push(3, () => ({ id: "train", title: "秘密の修行", text: "山奥で己を鍛える機会を得た。", choices: [std("限界まで鍛える", "能力上昇", 1), risky("禁じられた修行", "大きく上昇", 2.2), AVOID()] }));
   push(3, () => ({ id: "mission", title: "突発任務", text: "国境付近で不審な影。追うか？", choices: [std("追跡する", "能力上昇", 1.1), risky("単独で殲滅", "大きく上昇", 2.4), AVOID()] }));
-  push(2, () => bondEvent(st, rng));
+  push(4, () => bondEvent(st, rng));
   push(2, () => ({ id: "scroll_trial", title: "秘伝の巻物", text: "古い巻物に修行の極意が記されている。", choices: [{label:"解読する",desc:"安全に能力上昇",success:100,fail:0,death:0,reward:0.9}, AVOID()] }));
   push(2, () => ({ id: "rival_trial", title: "ライバルとの競争", text: "同世代の忍が勝負を挑んできた。", choices: [{label:"勝負を受ける",desc:"成功で能力上昇・死亡なし",success:80,fail:20,death:0,reward:1.2}, AVOID()] }));
   if(age >= 13) push(2, () => ({ id: "chakra_trial", title: "チャクラの限界", text: "新たな力を引き出す機会が訪れた。", choices: [{label:"集中する",desc:"成功で能力上昇・死亡なし",success:85,fail:15,death:0,reward:1.5}, AVOID()] }));
   if (st.birth.bloodline.id === "uchiha" && !has(st, "sharingan"))
-    push(4, () => ({ id: "emotion", title: "仲間の危機", text: "目の前で仲間が倒れた。瞳の奥が熱い。", important: true, choices: [std("守るために力を求める", "成功で写輪眼開眼", 0.8, "ability:sharingan"), AVOID()] }));
+    push(6, () => ({ id: "emotion", title: "仲間の危機", text: "目の前で仲間が倒れた。瞳の奥が熱い。", important: true, choices: [std("守るために力を求める", "成功で写輪眼開眼", 0.8, "ability:sharingan"), AVOID()] }));
   if (hasExact(st, "mangekyo") && !has(st, "eternal"))
-    push(2, () => ({ id: "transplant", title: "光を失う前に", text: "近親者が自らの万華鏡を託すと言う。", important: true, choices: [risky("瞳を受け継ぐ", "成功で永遠の万華鏡", 1, "ability:eternal"), AVOID()] }));
+    push(4, () => ({ id: "transplant", title: "光を失う前に", text: "近親者が自らの万華鏡を託すと言う。", important: true, choices: [risky("瞳を受け継ぐ", "成功で永遠の万華鏡", 1, "ability:eternal"), AVOID()] }));
   if (has(st, "mangekyo") && st.flags.includes("ashura") && !has(st, "rinnegan"))
-    push(2, () => ({ id: "fusion", title: "インドラとアシュラ", text: "二つの転生者のチャクラが体内で共鳴している。", important: true, choices: [risky("融合させる", "成功で輪廻眼", 1, "ability:rinnegan"), AVOID()] }));
+    push(4, () => ({ id: "fusion", title: "インドラとアシュラ", text: "二つの転生者のチャクラが体内で共鳴している。", important: true, choices: [risky("融合させる", "成功で輪廻眼", 1, "ability:rinnegan"), AVOID()] }));
   if (has(st, "byakugan") && !has(st, "tenseigan"))
-    push(st.flags.includes("hamura") ? 3 : 1, () => ({ id: "hamura", title: "月の残光", text: st.flags.includes("hamura") ? "ハムラの系譜のチャクラが白眼に流れ込む。" : "ハムラの末裔と名乗る者が現れた。そのチャクラを受け取れば…", important: true, choices: [risky("チャクラを受け入れる", "成功で転生眼", 1, st.flags.includes("hamura") ? "ability:tenseigan" : "hamura"), AVOID()] }));
+    push(st.flags.includes("hamura") ? 5 : 2, () => ({ id: "hamura", title: "月の残光", text: st.flags.includes("hamura") ? "ハムラの系譜のチャクラが白眼に流れ込む。" : "ハムラの末裔と名乗る者が現れた。そのチャクラを受け取れば…", important: true, choices: [risky("チャクラを受け入れる", "成功で転生眼", 1, st.flags.includes("hamura") ? "ability:tenseigan" : "hamura"), AVOID()] }));
   if (has(st, "mangekyo") && !has(st, "susanoo5"))
-    push(2, () => ({ id: "susanoo", title: "須佐能乎の修練", text: "瞳の力が巨人の姿を形作り始める。", choices: [std("さらに深く", "須佐能乎の段階上昇", 1, "susanoo"), AVOID()] }));
+    push(4, () => ({ id: "susanoo", title: "須佐能乎の修練", text: "瞳の力が巨人の姿を形作り始める。", choices: [std("さらに深く", "須佐能乎の段階上昇", 1, "susanoo"), AVOID()] }));
   const k = kekkeiAptitude(st);
   if (k && !has(st, k) && age >= 8)
-    push(2, () => ({ id: "kekkei", title: "血の目覚め", text: "二つの性質変化が混ざり合う感覚がある。", important: true, choices: [std("混ぜ合わせる", `成功で${ABILITY_BY_ID[k]?.name}`, 0.8, `ability:${k}`), AVOID()] }));
+    push(4, () => ({ id: "kekkei", title: "血の目覚め", text: "二つの性質変化が混ざり合う感覚がある。", important: true, choices: [std("混ぜ合わせる", `成功で${ABILITY_BY_ID[k]?.name}`, 0.8, `ability:${k}`), AVOID()] }));
   if (st.master) push(3, () => masterEvent(st));
   if ((st.path === "sennin" || st.master === "jiraiya" || st.master === "hashirama") && !has(st, "sage"))
-    push(2, () => ({ id: "sage", title: "仙人修行", text: "自然エネルギーを取り込む修行。失敗すれば石になる。", important: true, choices: [risky("修行に挑む", "成功で仙術", 1, "ability:sage"), AVOID()] }));
+    push(4, () => ({ id: "sage", title: "仙人修行", text: "自然エネルギーを取り込む修行。失敗すれば石になる。", important: true, choices: [risky("修行に挑む", "成功で仙術", 1, "ability:sage"), AVOID()] }));
   if (age >= 17 && !st.bijuu)
-    push(st.path === "akatsuki" ? 3 : 1, () => ({ id: "bijuu", title: "尾獣との遭遇", text: "暴走した尾獣が現れた。封印の器となるか。", important: true, choices: [risky("自らに封印する", "成功で人柱力（九尾は3%）", 1, "jinchuriki"), AVOID()] }));
+    push(st.path === "akatsuki" ? 5 : 3, () => ({ id: "bijuu", title: "尾獣との遭遇", text: "暴走した尾獣が現れた。封印の器となるか。", important: true, choices: [risky("自らに封印する", "成功で人柱力（九尾は8%）", 1, "jinchuriki"), AVOID()] }));
   const f = opts[Math.floor(rng() * opts.length)];
   return f ? f() : null;
 }
@@ -403,7 +403,7 @@ function finalEvent(st: RunState): GameEvent {
 
 function nextEvent(st: RunState, rng: Rng): GameEvent | null {
   if (FIXED_SPINS.includes(st.spin) || st.spin === MASTER_SPIN || st.spin === PATH_SPIN) return fixedEvent(st, rng);
-  const rate = st.path === "wander" ? 45 : 35;
+  const rate = st.path === "wander" ? 55 : 45;
   if (rng() * 100 < rate) return randomEvent(st, rng);
   return null;
 }
@@ -516,7 +516,7 @@ function applyEffect(st: RunState, effect: string | undefined, rng: Rng, out: Ch
       log(st, `進路：${PATHS.find((p) => p.id === arg)?.name}`, "gold");
       break;
     case "jinchuriki": {
-      const nine = rng() * 100 < 3;
+      const nine = rng() * 100 < 8;
       const b = nine ? BIJUU[8] : BIJUU[Math.floor(rng() * 8)];
       if (b) {
         st.bijuu = b.id;
