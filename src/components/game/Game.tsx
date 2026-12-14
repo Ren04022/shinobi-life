@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ABILITIES, ABILITY_BY_ID, BIJUU, BLOODLINES, BOSSES, MASTERS, NATURE_COUNT, PATHS, STAT_KEYS, STAT_LABEL, TIERS } from "@/lib/game/data";
 import {
-  MAX_SPIN, adjusted, ageAt, choose, newRun, power, rollBirth, spin, titleFor, totalMult,
+  MAX_SPIN, adjusted, rewardOdds, ageAt, choose, newRun, power, rollBirth, spin, titleFor, totalMult,
   type Birth, type ChoiceOutcome, type RunState,
 } from "@/lib/game/engine";
 import { setMuted, sfx, startBgm, stopBgm } from "@/lib/game/audio";
@@ -189,8 +189,10 @@ export function Game() {
     }
   }, [doSpin]);
   const toggleAuto = () => {
-    autoRef.current = !autoRef.current;
-    setAuto(autoRef.current);
+    const active = autoRef.current || speedRef.current === "skip";
+    autoRef.current = !active;
+    if(active && speedRef.current === "skip"){speedRef.current="5";setSpeed("5");}
+    setAuto(!active);
   };
   useEffect(() => {
     if ((!auto && speed !== "skip") || !run || run.event || run.status !== "playing" || screen !== "play") return;
@@ -236,7 +238,7 @@ export function Game() {
       {screen === "title" && <Title onStart={startBirth} onDex={() => setScreen("dex")} save={save} />}
       {screen === "birth" && birth && <BirthScreen cinematicActive={!!cutin} birth={birth} revealed={revealed} onNext={revealNext} onAll={() => setRevealed(6)} onBegin={beginLife} onReroll={startBirth} />}
       {screen === "play" && run && (
-        <Play cinematicActive={!!cutin} run={run} lastTier={lastTier} outcome={outcome} auto={auto} speed={speed} onSpin={advance} onAuto={toggleAuto} onSpeed={changeSpeed} onPick={pick} />
+        <Play cinematicActive={!!cutin} run={run} lastTier={lastTier} outcome={outcome} auto={auto || speed === "skip"} speed={speed} onSpin={advance} onAuto={toggleAuto} onSpeed={changeSpeed} onPick={pick} />
       )}
       {screen === "result" && run && (
         <Result run={run} copied={copied} onCopy={() => { void navigator.clipboard?.writeText(shareText(run)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }); }} onRetry={startBirth} onDex={() => setScreen("dex")} />
@@ -247,6 +249,7 @@ export function Game() {
           <div className="cg-full" role="img" aria-label={cutin.text+" "+cutin.sub}>
             <CGScene grade={cutin.grade} variant={cutin.variant} ms={cutin.ms} mode={cutin.mode}/>
             <CGTitles {...cutin}/>
+            {screen === "play" && (auto || speed === "skip") && <button className="cg-stop" onClick={toggleAuto}>AUTO解除</button>}
           </div>
         </div>
       )}
@@ -260,7 +263,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.5.1</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.5.2</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -349,7 +352,7 @@ function Play({ cinematicActive, run, lastTier, outcome, auto, speed, onSpin, on
   return (
     <div className="play-screen flex flex-col">
       <div className={`play-hero relative shrink-0 ${lastTier && lastTier.tier >= 2 ? "anim-shake" : ""}`} key={lastTier && lastTier.tier >= 2 ? lastTier.key : "s"}>
-        <PixelScene kakuhen={kk} />
+        <PixelScene kakuhen={kk} age={age} />
         {kk && <div className="anim-kk absolute inset-0 border-4 border-kin" />}
         <div className="absolute inset-x-0 top-2 flex items-center gap-2 px-3 font-dot text-xs text-washi">
           <span className="rounded-sm bg-sumi/80 px-2 py-1">{age}歳</span>
@@ -378,7 +381,7 @@ function Play({ cinematicActive, run, lastTier, outcome, auto, speed, onSpin, on
             {outcome.rarity !== "なし" && <span className="ml-2 font-bold">報酬【{outcome.rarity}】</span>}
           </div>
         )}
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="play-stats grid grid-cols-5 gap-1.5">
           {STAT_KEYS.map((k) => (
             <div key={k} className="rounded-sm border border-border bg-background px-1 py-1.5 text-center">
               <div className="text-[10px] text-muted-foreground">{STAT_LABEL[k]}</div>
@@ -418,17 +421,17 @@ function Play({ cinematicActive, run, lastTier, outcome, auto, speed, onSpin, on
       </div>
 
       {run.event && !ended && (
-        <div className="event-overlay fixed inset-0 z-40 flex items-start justify-center bg-sumi/90 px-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ev-title">
-          <div className="event-card anim-pop w-full max-w-md rounded-sm border-2 border-kin bg-background">
+        <div className="event-overlay event-inline flex items-start justify-center px-3" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+          <div className="event-card w-full max-w-md rounded-sm border-2 border-kin bg-background">
             <h3 id="ev-title" className="font-serif text-xl font-black text-kin">{run.event.title}</h3>
-            <p className="mt-1 text-sm text-washi">{run.event.text}</p>{auto && <p className="mt-2 text-xs text-kin">AUTO一時停止中・選択後に自動再開</p>}<div className="grid grid-cols-4 gap-1 mt-2" aria-label="イベント中の速度変更">{SPEEDS.map(v => <button key={v.id} type="button" onClick={()=>onSpeed(v.id)} aria-pressed={speed===v.id} className={`min-h-9 rounded border text-xs ${speed===v.id ? "bg-kin text-sumi" : "border-border text-washi"}`}>{v.label}</button>)}</div>
+            <p className="mt-1 text-sm text-washi">{run.event.text}</p>{auto && <p className="mt-2 text-xs text-kin">AUTO一時停止中・選択後に自動再開</p>}<button type="button" onClick={onAuto} className="event-auto min-h-9 rounded border border-kin px-3 text-kin">{auto ? "AUTO解除" : "AUTO開始"}</button><div className="grid grid-cols-4 gap-1 mt-2" aria-label="イベント中の速度変更">{SPEEDS.map(v => <button key={v.id} type="button" onClick={()=>onSpeed(v.id)} aria-pressed={speed===v.id} className={`min-h-9 rounded border text-xs ${speed===v.id ? "bg-kin text-sumi" : "border-border text-washi"}`}>{v.label}</button>)}</div>
             <div className="event-choices mt-2 grid gap-1">
               {run.event.choices.map((c, i) => {
                 const a = adjusted(run, c);
                 return (
                   <button key={c.label} type="button" disabled={cinematicActive} onClick={() => onPick(i)} className="event-choice rounded-sm border-2 border-border bg-sumi px-2 text-left active:border-kin">
                     <div className="font-bold text-washi">{c.label}</div>
-                    <div className="text-xs text-muted-foreground">{c.desc}</div>
+                    <div className="text-xs text-muted-foreground">{c.desc}</div><div className="text-[10px] text-kin">成功時 SR以上 {rewardOdds(c).slice(2).reduce((a,b)=>a+b,0).toFixed(1)}%</div>
                     {a.success < 100 && (
                       <div className="mt-1 flex gap-3 font-dot text-[11px]">
                         <span className="text-kin">成功 {a.success}%</span>
@@ -456,7 +459,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.5.1（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.5.2（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
