@@ -83,7 +83,7 @@ export function Game() {
     window.clearTimeout(cutTimer.current);
     const rate = speedRef.current;
     if (rate === "skip") { cutUntil.current = 0; setCutin(null); return; }
-    const ms = 1400 / Number(rate);
+    const ms = 1400;
     cutUntil.current = performance.now() + ms;
     setCutin({ text, sub, tone, key: Date.now() + Math.random() });
     cutTimer.current = window.setTimeout(() => { cutUntil.current = 0; setCutin(null); }, ms);
@@ -136,7 +136,7 @@ export function Game() {
       return n;
     });
     setAuto(false);
-    window.setTimeout(() => setScreen("result"), speedRef.current === "skip" ? 0 : (st.status === "won" ? 1500 : 900) / Number(speedRef.current));
+    window.setTimeout(() => setScreen("result"), speedRef.current === "skip" ? 0 : (st.status === "won" ? 1500 : 900));
   }, []);
 
   const doSpin = useCallback((silent = false) => {
@@ -159,9 +159,11 @@ export function Game() {
   const changeSpeed = (v: SpeedId) => {
     speedRef.current = v;
     nextSpinAt.current = 0;
-    cutUntil.current = 0;
-    window.clearTimeout(cutTimer.current);
-    setCutin(null);
+    if (v === "skip") {
+      cutUntil.current = 0;
+      window.clearTimeout(cutTimer.current);
+      setCutin(null);
+    }
     setSpeed(v);
   };
   const advance = useCallback(() => {
@@ -227,7 +229,7 @@ export function Game() {
       )}
       {screen === "dex" && <DexScreen save={save} onBack={() => setScreen(run && run.status !== "playing" ? "result" : "title")} />}
       {cutin && (
-        <div key={cutin.key} style={{ "--cut-rate": speed === "skip" ? 1 : 1 / Number(speed) } as React.CSSProperties} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
+        <div key={cutin.key} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
           <div className={`cinematic ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}><svg viewBox="0 0 360 640" className="cinematic-art" preserveAspectRatio="xMidYMid slice"><g className="rays">{Array.from({length:24},(_,i)=><path key={i} d="M180 320 L170 -400 L190 -400 Z" transform={`rotate(${i*15} 180 320)`} fill="currentColor" opacity=".35"/>)}</g><g className="ninja"><path d="M90 560 L120 380 145 345 125 280 135 205 180 170 225 205 235 280 215 345 240 380 270 560Z" fill="#101020" stroke="currentColor" strokeWidth="4"/><path d="M130 235 L230 235 235 260 125 260Z" fill="#9ca3af"/><path d="M137 280 Q155 260 175 280 Q155 300 137 280 M185 280 Q205 260 223 280 Q205 300 185 280" fill="currentColor"/><path d="M130 310 L230 310 215 345 145 345Z" fill="#29213d"/></g><g className="eye"><path d="M20 320 Q180 180 340 320 Q180 460 20 320Z" fill="#100c20" stroke="currentColor" strokeWidth="6"/><circle cx="180" cy="320" r="64" fill="currentColor"/><circle cx="180" cy="320" r="42" fill="none" stroke="#160d24" strokeWidth="7"/><circle cx="180" cy="320" r="15" fill="#160d24"/></g><g className="sparks">{Array.from({length:32},(_,i)=><circle key={i} cx={(i*73)%360} cy={(i*137)%640} r={2+i%5} fill="currentColor" style={{animationDelay:`${i%8*0.06}s`}}/>)}</g></svg><div className={`anim-cutin w-[130%] border-y-4 py-6 text-center ${cutin.tone === "rainbow" ? "glow-rainbow border-kin bg-sumi" : "border-kin bg-aka"}`}>
             <div className={`font-serif text-5xl font-black tracking-[0.2em] ${cutin.tone === "rainbow" ? "text-rainbow" : "text-kin"}`}>{cutin.text}</div>
             <div className="mt-1 font-dot text-lg text-washi">{cutin.sub}</div>
