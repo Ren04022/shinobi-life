@@ -277,7 +277,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.4.3</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.4.4</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -306,7 +306,10 @@ function birthRows(b: Birth) {
 }
 
 function BirthScreen({ cinematicActive, birth, revealed, onNext, onAll, onBegin, onReroll }: { cinematicActive: boolean; birth: Birth; revealed: number; onNext: () => void; onAll: () => void; onBegin: () => void; onReroll: () => void }) {
+  const [confirmReroll, setConfirmReroll] = useState(false);
   const rows = birthRows(birth);
+  const precious = rows.filter(r => r.w <= 2).sort((a,b) => a.w-b.w);
+  const requestReroll = () => { if (cinematicActive) return; if (precious.length) setConfirmReroll(true); else onReroll(); };
   const done = revealed >= rows.length;
   return (
     <div className="compact-page flex min-h-dvh flex-col bg-sumi px-4 pt-14 pb-6">
@@ -341,10 +344,11 @@ function BirthScreen({ cinematicActive, birth, revealed, onNext, onAll, onBegin,
         ) : (
           <>
             <Btn disabled={cinematicActive} onClick={onBegin} className="glow-kin min-h-14 text-xl">この運命で生きる</Btn>
-            <Btn disabled={cinematicActive} onClick={onReroll} variant="ghost">生まれ直す</Btn>
+            <Btn disabled={cinematicActive} onClick={requestReroll} variant="ghost">生まれ直す</Btn>
           </>
         )}
       </div>
+      {confirmReroll && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-5" role="dialog" aria-modal="true" aria-labelledby="rare-birth-confirm"><div className="w-full max-w-sm rounded-xl border-2 border-kin bg-sumi p-5 shadow-2xl"><h3 id="rare-birth-confirm" className="text-center text-xl font-black text-kin">本当に生まれ直しますか？</h3><p className="mt-3 text-sm text-washi">希少な運命を引いています。生まれ直すと現在の誕生結果は失われます。</p><div className="my-4 space-y-2">{precious.map(r => <div key={r.label} className="rounded border border-kin/50 p-2"><span className="text-xs text-muted-foreground">{r.label} </span><strong className={toneText[toneFor(r.w)]}>{r.value}</strong><span className="float-right text-xs text-washi">{r.w}%</span></div>)}</div><div className="flex flex-col gap-3"><Btn onClick={()=>setConfirmReroll(false)} className="min-h-12">今の運命を残す</Btn><Btn variant="ghost" onClick={()=>{setConfirmReroll(false);onReroll();}}>それでも生まれ直す</Btn></div></div></div>}
     </div>
   );
 }
@@ -469,7 +473,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.4.3（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.4.4（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
