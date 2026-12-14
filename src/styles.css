@@ -353,3 +353,21 @@
 @keyframes oripa-label{0%,42%{opacity:0;transform:scale(.2)}49%,56%{opacity:1;transform:scale(1)}62%,100%{opacity:0}}
 @keyframes foil-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.oripa-stage{display:none!important}}
+
+.spectacle.grade-0{--hot:#a3b4cb;--cold:#384a65;--deep:#101520}
+.spectacle.grade-1{--hot:#e3ffe9;--cold:#36ad83;--deep:#102c29}
+.spectacle.grade-2{--hot:#c5edff;--cold:#2879f5;--deep:#101c49}
+.spectacle.grade-3{--hot:#ffd4bf;--cold:#e83323;--deep:#470d17}
+.spectacle.grade-4{--hot:#efd1ff;--cold:#9b41ed;--deep:#290b55}
+.spectacle.grade-5{--hot:#fff6b6;--cold:#ffae20;--deep:#533008}
+.spectacle.grade-6{--hot:#fff;--cold:#b8a1ff;--deep:#281059}
+.spectacle:not(.grade-6) .spectacle-prism{background:conic-gradient(transparent,var(--cold),transparent,var(--hot),transparent);opacity:.35}
+.spectacle.grade-0 .spectacle-gems,.spectacle.grade-0 .spectacle-beams,.spectacle.grade-0 .fx-crystal,.spectacle.grade-0 .fx-impact,.spectacle.grade-0 .oripa-stage,.spectacle.grade-1 .oripa-stage,.spectacle.grade-1 .fx-crystal,.spectacle.grade-1 .spectacle-beams,.spectacle.grade-2 .spectacle-beams{display:none}
+.spectacle.grade-1 .spectacle-gems i:nth-child(n+9),.spectacle.grade-2 .spectacle-gems i:nth-child(n+17),.spectacle.grade-3 .spectacle-gems i:nth-child(n+29){display:none}
+.spectacle.grade-0 .fx-final strong,.spectacle.grade-1 .fx-final strong,.spectacle.grade-2 .fx-final strong,.spectacle.grade-3 .fx-final strong,.spectacle.grade-4 .fx-final strong,.spectacle.grade-5 .fx-final strong{background-image:linear-gradient(180deg,#fff 5%,var(--hot) 30%,var(--cold) 49%,#fff 51%,var(--hot) 64%,var(--cold) 100%);filter:drop-shadow(0 2px 0 var(--deep)) drop-shadow(0 0 12px var(--cold))}
+.spectacle:not(.grade-6) .oripa-foil{background:conic-gradient(transparent,#fff8,var(--cold),transparent,var(--hot),transparent)}
+.spectacle:not(.grade-5):not(.grade-6) .oripa-card{border-color:var(--hot);box-shadow:0 0 12px var(--hot),0 0 35px var(--cold)}
+.spectacle.grade-0 .fx-final span,.spectacle.grade-1 .fx-final span,.spectacle.grade-2 .fx-final span{display:none}
+.spectacle.theme-bijuu .fx-city,.spectacle.theme-jubi .fx-city{background:radial-gradient(ellipse at 50% 70%,#b24a16,transparent 65%),repeating-conic-gradient(from 0deg at 50% 70%,transparent 0 12deg,#fb592333 12deg 16deg)}
+.spectacle.theme-emotion .fx-city,.spectacle.theme-transplant .fx-city,.spectacle.theme-fusion .fx-city{background:radial-gradient(ellipse at 50% 45%,#111 0 7%,#b50022 8% 16%,#160008 17% 22%,transparent 23%);clip-path:none}
+.spectacle.theme-sage .fx-city,.spectacle.theme-train .fx-city{background:radial-gradient(ellipse at 50% 65%,#7ebc6b77,transparent 65%),linear-gradient(0deg,#071d15,transparent);clip-path:none}
