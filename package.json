@@ -1,0 +1,1 @@
+{"name":"shinobi-life","private":true,"type":"module","scripts":{"build":"vite build"},"dependencies":{"react":"^19.2.0","react-dom":"^19.2.0","vite":"^6.1.0","@vitejs/plugin-react":"^4.3.4","tailwindcss":"^4.1.0","@tailwindcss/vite":"^4.1.0","tw-animate-css":"^1.3.0"}}
