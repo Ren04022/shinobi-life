@@ -52,7 +52,7 @@ function Btn({ children, onClick, variant = "kin", className = "", disabled, lab
   );
 }
 
-interface CutIn { text: string; sub: string; tone: Tone; key: number }
+interface CutIn { text: string; sub: string; tone: Tone; key: number; ms: number }
 
 export function Game() {
   const [screen, setScreen] = useState<Screen>("title");
@@ -83,9 +83,9 @@ export function Game() {
     window.clearTimeout(cutTimer.current);
     const rate = speedRef.current;
     if (rate === "skip") { cutUntil.current = 0; setCutin(null); return; }
-    const ms = 1400;
+    const ms = text === "神域覚醒" ? 4600 : text === "極限覚醒" ? 3800 : tone === "rainbow" ? 3200 : 2400;
     cutUntil.current = performance.now() + ms;
-    setCutin({ text, sub, tone, key: Date.now() + Math.random() });
+    setCutin({ text, sub, tone, key: Date.now() + Math.random(), ms });
     cutTimer.current = window.setTimeout(() => { cutUntil.current = 0; setCutin(null); }, ms);
   }, []);
 
@@ -229,8 +229,8 @@ export function Game() {
       )}
       {screen === "dex" && <DexScreen save={save} onBack={() => setScreen(run && run.status !== "playing" ? "result" : "title")} />}
       {cutin && (
-        <div key={cutin.key} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
-          <div className={`cinematic ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}><svg viewBox="0 0 360 640" className="cinematic-art" preserveAspectRatio="xMidYMid slice"><g className="rays">{Array.from({length:24},(_,i)=><path key={i} d="M180 320 L170 -400 L190 -400 Z" transform={`rotate(${i*15} 180 320)`} fill="currentColor" opacity=".35"/>)}</g><g className="ninja"><path d="M90 560 L120 380 145 345 125 280 135 205 180 170 225 205 235 280 215 345 240 380 270 560Z" fill="#101020" stroke="currentColor" strokeWidth="4"/><path d="M130 235 L230 235 235 260 125 260Z" fill="#9ca3af"/><path d="M137 280 Q155 260 175 280 Q155 300 137 280 M185 280 Q205 260 223 280 Q205 300 185 280" fill="currentColor"/><path d="M130 310 L230 310 215 345 145 345Z" fill="#29213d"/></g><g className="eye"><path d="M20 320 Q180 180 340 320 Q180 460 20 320Z" fill="#100c20" stroke="currentColor" strokeWidth="6"/><circle cx="180" cy="320" r="64" fill="currentColor"/><circle cx="180" cy="320" r="42" fill="none" stroke="#160d24" strokeWidth="7"/><circle cx="180" cy="320" r="15" fill="#160d24"/></g><g className="sparks">{Array.from({length:32},(_,i)=><circle key={i} cx={(i*73)%360} cy={(i*137)%640} r={2+i%5} fill="currentColor" style={{animationDelay:`${i%8*0.06}s`}}/>)}</g></svg><div className={`anim-cutin w-[130%] border-y-4 py-6 text-center ${cutin.tone === "rainbow" ? "glow-rainbow border-kin bg-sumi" : "border-kin bg-aka"}`}>
+        <div key={cutin.key} style={{ "--fx-time": `${cutin.ms}ms` } as React.CSSProperties} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
+          <div className={`cinematic ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}><svg viewBox="0 0 360 640" className="cinematic-art" preserveAspectRatio="xMidYMid slice"><g className="fx-rings" fill="none" stroke="currentColor">{[45,85,125,165].map((r,i)=><circle key={r} cx="180" cy="320" r={r} strokeWidth={i%2?2:5} strokeDasharray="18 9"/>)}</g><g className="fx-scroll"><path d="M75 250 H285 V390 H75Z" fill="#f1d6a0" stroke="#a86d27" strokeWidth="5"/><path d="M65 245 H85 V395 H65Z M275 245 H295 V395 H275Z" fill="#8c381e"/><path d="M110 280 H250 M110 305 H250 M110 330 H250 M110 355 H250" stroke="#71482b" strokeWidth="4"/></g><g className="rays">{Array.from({length:24},(_,i)=><path key={i} d="M180 320 L170 -400 L190 -400 Z" transform={`rotate(${i*15} 180 320)`} fill="currentColor" opacity=".35"/>)}</g><g className="ninja"><path d="M90 560 L120 380 145 345 125 280 135 205 180 170 225 205 235 280 215 345 240 380 270 560Z" fill="#101020" stroke="currentColor" strokeWidth="4"/><path d="M130 235 L230 235 235 260 125 260Z" fill="#9ca3af"/><path d="M137 280 Q155 260 175 280 Q155 300 137 280 M185 280 Q205 260 223 280 Q205 300 185 280" fill="currentColor"/><path d="M130 310 L230 310 215 345 145 345Z" fill="#29213d"/></g><g className="eye"><path d="M20 320 Q180 180 340 320 Q180 460 20 320Z" fill="#100c20" stroke="currentColor" strokeWidth="6"/><circle cx="180" cy="320" r="64" fill="currentColor"/><circle cx="180" cy="320" r="42" fill="none" stroke="#160d24" strokeWidth="7"/><circle cx="180" cy="320" r="15" fill="#160d24"/></g><g className="fx-bolts" fill="none" stroke="currentColor" strokeWidth="4">{Array.from({length:8},(_,i)=><path key={i} d="M180 320 L145 235 190 210 150 125 180 -30" transform={`rotate(${i*45} 180 320)`}/>)}</g><g className="fx-shards" fill="currentColor">{Array.from({length:20},(_,i)=><path key={i} d="M180 320 l-9 -48 23 16Z" style={{"--angle":`${i*18}deg`,"--distance":`${90+i%5*45}px`} as React.CSSProperties}/>)}</g><g className="sparks">{Array.from({length:32},(_,i)=><circle key={i} cx={(i*73)%360} cy={(i*137)%640} r={2+i%5} fill="currentColor" style={{animationDelay:`${i%8*0.06}s`}}/>)}</g></svg><div className="fx-sweep"/><div className="fx-preview"> {cutin.tone === "rainbow" ? "覚醒の兆し" : "好機到来"} </div><div className={`anim-cutin w-[130%] border-y-4 py-6 text-center ${cutin.tone === "rainbow" ? "glow-rainbow border-kin bg-sumi" : "border-kin bg-aka"}`}>
             <div className={`font-serif text-5xl font-black tracking-[0.2em] ${cutin.tone === "rainbow" ? "text-rainbow" : "text-kin"}`}>{cutin.text}</div>
             <div className="mt-1 font-dot text-lg text-washi">{cutin.sub}</div>
           </div></div>
@@ -246,7 +246,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.2</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.3</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -278,7 +278,7 @@ function BirthScreen({ birth, revealed, onNext, onAll, onBegin, onReroll }: { bi
   const rows = birthRows(birth);
   const done = revealed >= rows.length;
   return (
-    <div className="flex min-h-dvh flex-col bg-sumi px-4 pt-14 pb-6">
+    <div className="compact-page flex min-h-dvh flex-col bg-sumi px-4 pt-14 pb-6">
       <h2 className="text-center font-serif text-2xl font-black text-kin">誕生ガチャ</h2>
       <p className="mt-1 text-center text-xs text-muted-foreground">六つの運命が独立して抽選される</p>
       <ul className="mt-5 flex flex-col gap-2">
@@ -329,8 +329,8 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
   const ended = run.status !== "playing";
   const tier = lastTier ? TIERS[lastTier.tier] : null;
   return (
-    <div className="flex min-h-dvh flex-col">
-      <div className={`relative h-44 shrink-0 ${lastTier && lastTier.tier >= 2 ? "anim-shake" : ""}`} key={lastTier && lastTier.tier >= 2 ? lastTier.key : "s"}>
+    <div className="play-screen flex flex-col">
+      <div className={`play-hero relative shrink-0 ${lastTier && lastTier.tier >= 2 ? "anim-shake" : ""}`} key={lastTier && lastTier.tier >= 2 ? lastTier.key : "s"}>
         <PixelScene kakuhen={kk} />
         {kk && <div className="anim-kk absolute inset-0 border-4 border-kin" />}
         <div className="absolute inset-x-0 top-2 flex items-center gap-2 px-3 font-dot text-xs text-washi">
@@ -345,7 +345,7 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
         </div>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto bg-sumi px-3 py-3 pb-48">
+      <div className="play-content flex-1 bg-sumi px-3">
         <div className="text-center text-xs text-muted-foreground">
           {run.birth.origin.name}・{run.birth.bloodline.name}・{run.birth.talent.name}・{run.birth.natures.join("")}
         </div>
@@ -369,7 +369,7 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
           ))}
         </div>
         {(Object.keys(run.abilities).length > 0 || run.bonds.length > 0 || run.master || run.path || run.bijuu) && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="play-chips flex flex-wrap gap-1">
             {run.master && <Chip tone="kin">師：{MASTERS.find((m) => m.id === run.master)?.name}</Chip>}
             {run.path && <Chip tone="kin">{PATHS.find((x) => x.id === run.path)?.name}</Chip>}
             {run.bijuu && <Chip tone="rainbow">{BIJUU.find((b) => b.id === run.bijuu)?.name}</Chip>}
@@ -377,8 +377,8 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
             {run.bonds.map((b) => <Chip key={b} tone="ghost">絆：{b}</Chip>)}
           </div>
         )}
-        <ol className="space-y-1 text-sm" aria-label="記録">
-          {run.log.slice(0, 14).map((l, i) => (
+        <ol className="play-log space-y-1 text-sm" aria-label="記録">
+          {run.log.slice(0, 5).map((l, i) => (
             <li key={`${l.spin}-${i}`} className={`flex gap-2 ${l.tone === "rainbow" ? "text-rainbow font-bold" : l.tone === "gold" ? "text-kin" : l.tone === "bad" ? "text-aka" : l.tone === "good" ? "text-washi" : "text-muted-foreground"}`}>
               <span className="shrink-0 font-dot text-[10px] text-muted-foreground">{ageAt(l.spin)}歳</span>
               <span className="min-w-0">{l.text}</span>
@@ -387,7 +387,7 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
         </ol>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md border-t-2 border-kin bg-sumi px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="play-controls z-30 w-full border-t-2 border-kin bg-sumi px-3">
         <div className="mb-2 grid grid-cols-[auto_minmax(0,1fr)] gap-2">
           <Btn onClick={onAuto} variant={auto ? "aka" : "ghost"} disabled={ended}>{auto ? "AUTO停止" : "AUTO開始"}</Btn>
           <div className="grid grid-cols-4 gap-1" role="group" aria-label="速度">
@@ -400,15 +400,15 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
       </div>
 
       {run.event && !ended && (
-        <div className="fixed inset-0 z-40 flex items-start justify-center bg-sumi/80 px-3 pt-8 pb-40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ev-title">
-          <div className="anim-pop w-full max-w-md rounded-sm border-2 border-kin bg-background p-4">
+        <div className="event-overlay fixed inset-0 z-40 flex items-start justify-center bg-sumi/90 px-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+          <div className="event-card anim-pop w-full max-w-md rounded-sm border-2 border-kin bg-background">
             <h3 id="ev-title" className="font-serif text-xl font-black text-kin">{run.event.title}</h3>
             <p className="mt-1 text-sm text-washi">{run.event.text}</p>{auto && <p className="mt-2 text-xs text-kin">AUTO一時停止中・選択後に自動再開</p>}
-            <div className="mt-3 flex max-h-[45dvh] flex-col gap-2 overflow-y-auto">
+            <div className="event-choices mt-2 grid gap-1">
               {run.event.choices.map((c, i) => {
                 const a = adjusted(run, c);
                 return (
-                  <button key={c.label} type="button" onClick={() => onPick(i)} className="rounded-sm border-2 border-border bg-sumi px-3 py-2.5 text-left active:border-kin">
+                  <button key={c.label} type="button" onClick={() => onPick(i)} className="event-choice rounded-sm border-2 border-border bg-sumi px-2 text-left active:border-kin">
                     <div className="font-bold text-washi">{c.label}</div>
                     <div className="text-xs text-muted-foreground">{c.desc}</div>
                     {a.success < 100 && (
@@ -438,7 +438,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.3.2（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.3.3（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
@@ -454,7 +454,7 @@ function Result({ run, copied, onCopy, onRetry, onDex }: { run: RunState; copied
   const boss = BOSSES.find((b) => b.id === run.boss)?.name;
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北・生存" : "死亡";
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="compact-result flex min-h-dvh flex-col">
       <div className="relative h-56 shrink-0">
         <PixelScene kakuhen={run.status === "won"} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
