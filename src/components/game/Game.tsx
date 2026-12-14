@@ -136,7 +136,7 @@ export function Game() {
       return n;
     });
     setAuto(false);
-    window.setTimeout(() => setScreen("result"), speedRef.current === "skip" ? 0 : (st.status === "won" ? 1500 : 900));
+    window.setTimeout(() => setScreen("result"), speedRef.current === "skip" ? 0 : Math.max(st.status === "won" ? 1500 : 900, cutUntil.current - performance.now()));
   }, []);
 
   const doSpin = useCallback((silent = false) => {
