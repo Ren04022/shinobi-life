@@ -8,7 +8,7 @@ import { setMuted, sfx, startBgm, stopBgm } from "@/lib/game/audio";
 import { emptySave, loadSave, recordRun, writeSave, type Save } from "@/lib/game/storage";
 import { PixelScene } from "./PixelScene";
 import { CGScene } from "./CGScene";
-import { CGTitles } from "./CGTitles";
+import { AnimeCut } from "./AnimeCut";
 
 type Screen = "title" | "birth" | "play" | "result" | "dex";
 type Tone = "normal" | "aka" | "gold" | "rainbow";
@@ -248,7 +248,7 @@ export function Game() {
         <div key={cutin.key} style={{ "--fx-time": `${cutin.ms}ms` } as React.CSSProperties} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
           <div className="cg-full" role="img" aria-label={cutin.text+" "+cutin.sub}>
             <CGScene grade={cutin.grade} variant={cutin.variant} ms={cutin.ms} mode={cutin.mode}/>
-            <CGTitles {...cutin}/>
+            <AnimeCut {...cutin}/>
             {screen === "play" && (auto || speed === "skip") && <button className="cg-stop" onClick={toggleAuto}>AUTO解除</button>}
           </div>
         </div>
@@ -263,7 +263,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.5.2</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.5.3</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -459,7 +459,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.5.2（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.5.3（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
