@@ -43,6 +43,7 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = "
 const SCALE = [293.7, 311.1, 392, 440, 466.2, 587.3, 622.3, 784];
 
 export const sfx = {
+  spectacle: (variant: number, ms: number, loss: boolean) => { const d=ms/1000; if(variant===0) tone(48,d*.28,.6,"sine",.22); else [90,135,180].forEach((f,i)=>tone(f,i*.14,.25,"triangle",.09)); if(!loss){ [220,330,440,660,880,1320,1760].forEach((f,i)=>tone(f,d*.38+i*.085,.24,"triangle",.09)); [440,554,659,880].forEach(f=>tone(f,d*.68,.85,"triangle",.07)); } tone(52,d*.61,.7,"sine",.2); },
   reach: () => { [180,240,180,360].forEach((f,i)=>tone(f,i*.19,.17,"sawtooth",.08)); tone(65,.8,.7,"sine",.2); },
   battle: () => { [100,150,220,330,440,660,880].forEach((f,i)=>tone(f,i*.12,.2,"triangle",.1)); tone(55,1.8,.8,"sine",.25); [440,554,659,880].forEach(f=>tone(f,2,.65,"triangle",.08)); },
   revival: () => { tone(110,0,.8,"triangle",.12); tone(55,1.6,.6,"sine",.18); [220,330,440,660,880,1320].forEach((f,i)=>tone(f,2.3+i*.14,.35,"sawtooth",.07)); [440,554,659,880].forEach(f=>tone(f,3.6,1,"triangle",.1)); },
