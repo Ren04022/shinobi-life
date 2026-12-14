@@ -106,6 +106,9 @@ export function Game() {
   const startBirth = () => {
     startBgm();
     if (cutUntil.current > performance.now()) return;
+    window.clearTimeout(cutTimer.current);
+    cutUntil.current = 0;
+    setCutin(null);
     const next = rollBirth(rng);
     setBirth(next);
     setRevealed(6);
@@ -237,7 +240,7 @@ export function Game() {
         <Result run={run} copied={copied} onCopy={() => { void navigator.clipboard?.writeText(shareText(run)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }); }} onRetry={startBirth} onDex={() => setScreen("dex")} />
       )}
       {screen === "dex" && <DexScreen save={save} onBack={() => setScreen(run && run.status !== "playing" ? "result" : "title")} />}
-      {cutin && (
+      {cutin && screen !== "birth" && (
         <div key={cutin.key} style={{ "--fx-time": `${cutin.ms}ms` } as React.CSSProperties} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
           <div className={`cinematic modern-fx spectacle grade-${cutin.grade} theme-${cutin.theme} reveal-${cutin.reveal} variant-${cutin.variant} mode-${cutin.mode} ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}>
           <div className="fx-nebula"/><div className="spectacle-black"/><div className="spectacle-prism"/><div className="spectacle-gems">{Array.from({length:48},(_,i)=><i key={i} style={{"--i":i,"--x":`${(i*73)%100}%`,"--y":`${(i*47)%100}%`,"--d":`${i%7*90}ms`} as React.CSSProperties}/>)}</div><div className="spectacle-door left"/><div className="spectacle-door right"/><div className="spectacle-intruder"><svg viewBox="0 0 320 320"><defs><linearGradient id="armor" x2="1" y2="1"><stop stopColor="#f9faff"/><stop offset=".4" stopColor="#64708c"/><stop offset=".55" stopColor="#111727"/><stop offset=".8" stopColor="#b7c7ed"/><stop offset="1" stopColor="#232a45"/></linearGradient></defs><path d="M160 12 192 55 260 22 235 110 290 180 238 170 285 300 160 260 35 300 82 170 30 180 85 110 60 22 128 55Z" fill="url(#armor)" stroke="#fff" strokeWidth="2"/><path d="M85 115 160 80 235 115 210 190 160 230 110 190Z" fill="#10162c" stroke="#e8c477" strokeWidth="5"/><path d="M104 132 149 145 137 159 108 150 M216 132 171 145 183 159 212 150" fill="#ffef9a" stroke="#fff" strokeWidth="3"/><path d="M160 88 175 115 160 139 145 115Z" fill="#ff5b48"/><path d="M126 188 160 205 194 188" fill="none" stroke="#a6b6d5" strokeWidth="4"/></svg><strong>乱入</strong></div><div className="spectacle-call">{["暗転","緊急乱入","金色の刻","次回予告","超加速","限界突破","神速連撃","虹の兆し","天降る光","覚醒の扉","時空崩壊","極光乱舞"][cutin.variant]}</div><div className="spectacle-beams">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div><div className="spectacle-comets">{Array.from({length:16},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div><div className="spectacle-fracture"/><div className="spectacle-orb"/><div className="spectacle-seal">忍<span>CHAKRA BURST</span></div><div className="fx-city"/><div className="fx-speedlines"/><div className="fx-slash fx-slash-a"/><div className="fx-slash fx-slash-b"/><div className="fx-warning">WARNING<span>運命の分岐点</span></div><div className="fx-fake-loss">敗北<span>・・・</span></div><div className="fx-revive">まだ終わらない！</div><div className="fx-crystal">{Array.from({length:18},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div><div className="fx-tunnel">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div>
@@ -296,7 +299,7 @@ function BirthScreen({ cinematicActive, birth, revealed, onNext, onAll, onBegin,
   const requestReroll = () => { if (cinematicActive) return; if (precious.length) setConfirmReroll(true); else onReroll(); };
   const done = revealed >= rows.length;
   return (
-    <div className="compact-page flex min-h-dvh flex-col bg-sumi px-4 pt-14 pb-6">
+    <div className="birth-static compact-page flex min-h-dvh flex-col bg-sumi px-4 pt-14 pb-6">
       <h2 className="text-center font-serif text-2xl font-black text-kin">誕生ガチャ</h2>
       <p className="mt-1 text-center text-xs text-muted-foreground">六つの運命が独立して抽選される</p>
       <ul className="mt-5 flex flex-col gap-2">
@@ -304,10 +307,10 @@ function BirthScreen({ cinematicActive, birth, revealed, onNext, onAll, onBegin,
           const t = toneFor(r.w);
           const open = i < revealed;
           return (
-            <li key={r.label} className={`grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-sm border-2 bg-background px-3 py-2.5 ${open ? (t === "rainbow" ? "glow-rainbow border-kin" : t === "gold" ? "glow-kin border-kin" : t === "aka" ? "border-aka" : "border-border") : "border-border/40"}`}>
+            <li key={r.label} className={`grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-sm border-2 bg-background px-3 py-2.5 ${open ? (t === "rainbow" ? "border-kin" : t === "gold" ? "border-kin" : t === "aka" ? "border-aka" : "border-border") : "border-border/40"}`}>
               <span className="font-dot text-xs text-muted-foreground">{r.label}</span>
               {open ? (
-                <div className="anim-pop min-w-0">
+                <div className="min-w-0">
                   <div className={`truncate text-lg font-black ${toneText[t]}`}>{r.value}</div>
                   <div className="truncate text-[11px] text-muted-foreground">{r.desc}</div>
                 </div>
@@ -322,7 +325,7 @@ function BirthScreen({ cinematicActive, birth, revealed, onNext, onAll, onBegin,
       <div className="mt-4 grid grid-cols-5 gap-1 text-center">{STAT_KEYS.map(k => <div key={k} className="border border-border p-1"><div className="text-[10px]">{STAT_LABEL[k]}</div><strong>{fmt(newRun(birth).stats[k])}</strong></div>)}</div><div className="mt-auto flex flex-col gap-2 pt-6">
         {!done ? (
           <>
-            <Btn onClick={onNext} className="glow-kin min-h-14 text-xl">開く（{revealed + 1}/6）</Btn>
+            <Btn onClick={onNext} className="min-h-14 text-xl">開く（{revealed + 1}/6）</Btn>
             <Btn onClick={onAll} variant="ghost">全部開く</Btn>
           </>
         ) : (
