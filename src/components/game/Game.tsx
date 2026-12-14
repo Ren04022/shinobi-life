@@ -52,7 +52,7 @@ function Btn({ children, onClick, variant = "kin", className = "", disabled, lab
   );
 }
 
-interface CutIn { text: string; sub: string; tone: Tone; key: number; ms: number }
+interface CutIn { mode: "reach" | "battle" | "revival" | "jackpot" | "loss"; text: string; sub: string; tone: Tone; key: number; ms: number }
 
 export function Game() {
   const [screen, setScreen] = useState<Screen>("title");
@@ -73,17 +73,18 @@ export function Game() {
   const nextSpinAt = useRef(0);
   const cutTimer = useRef<number | undefined>(undefined);
   const cutUntil = useRef(0);
+  const announced = useRef(-1);
   const autoRef = useRef(false);
 
 
   useEffect(() => setSave(loadSave()), []);
   useEffect(() => () => stopBgm(), []);
 
-  const showCut = useCallback((text: string, sub: string, tone: Tone) => {
+  const showCut = useCallback((text: string, sub: string, tone: Tone, mode: CutIn["mode"] = "jackpot") => {
     window.clearTimeout(cutTimer.current);
-    const ms = text === "大成功" || text === "任務成功" || text === "任務失敗" ? 1500 : text === "神域覚醒" ? 4600 : text === "極限覚醒" ? 3800 : tone === "rainbow" ? 3200 : 2400;
+    const ms = mode === "reach" ? 2400 : mode === "revival" ? 5400 : mode === "battle" ? 3200 : mode === "loss" ? 2200 : text === "大成功" || text === "任務成功" || text === "任務失敗" ? 1500 : text === "神域覚醒" ? 4600 : text === "極限覚醒" ? 3800 : tone === "rainbow" ? 3200 : 2400;
     cutUntil.current = performance.now() + ms;
-    setCutin({ text, sub, tone, key: Date.now() + Math.random(), ms });
+    setCutin({ mode, text, sub, tone, key: Date.now() + Math.random(), ms });
     cutTimer.current = window.setTimeout(() => { cutUntil.current = 0; setCutin(null); }, ms);
   }, []);
 
@@ -119,6 +120,7 @@ export function Game() {
     const initial = newRun(birth);
     runRef.current = initial;
     nextSpinAt.current = 0;
+    announced.current = -1;
     speedRef.current = "1"; setSpeed("1");
     setRun(initial);
     setOutcome(null);
@@ -191,9 +193,16 @@ export function Game() {
     return () => window.clearTimeout(t);
   }, [auto, run, speed, screen, cutin, advance]);
   useEffect(() => {
-    if (screen === "play" && run?.event) { stopBgm(); sfx.event(); }
+    if (screen === "play" && run?.event) { stopBgm(); if (announced.current !== run.spin) { announced.current = run.spin; sfx.event(); } }
     else if (screen === "play") startBgm();
   }, [screen, run?.event]);
+  useEffect(() => {
+    if (screen !== "play" || !run?.event || cutin || announced.current !== run.spin) return;
+    if (run.event.important || [5,15,16,20,25,30,31,35,40,45,50].includes(run.spin)) {
+      announced.current = -2;
+      sfx.reach(); showCut("重要任務", run.event.title, "aka", "reach");
+    }
+  }, [screen, run, cutin, showCut]);
   const pick = (i: number) => {
     const cur = runRef.current;
     if (!cur?.event || cur.status !== "playing" || cutUntil.current > performance.now()) return;
@@ -201,15 +210,15 @@ export function Game() {
     runRef.current = state;
     setRun(state);
     setOutcome(o);
-    if (o.result === "death" || state.status === "dead") { sfx.bad(); }
+    if (o.result === "death" || state.status === "dead") { sfx.bad(); showCut("任務敗北", "忍の人生 終幕", "aka", "loss"); }
     else if (state.status === "won") { sfx.awaken(); showCut("勝利", titleFor(state), "rainbow"); }
     else if (o.awakened.length) {
       sfx.awaken();
       const a = ABILITY_BY_ID[o.awakened[o.awakened.length - 1] ?? ""];
       showCut("覚醒", a?.name ?? "", "rainbow");
     } else if (["UR", "EX", "SSR"].includes(o.rarity)) { sfx.jackpot(); showCut(`報酬 ${o.rarity}`, "全能力大幅上昇", "rainbow"); }
-    else if (o.result === "success") { sfx.good(); showCut(o.rarity === "SR" ? "報酬 SR" : "任務成功", cur.event.title, "gold"); }
-    else { sfx.bad(); showCut("任務失敗", "生存", "aka"); }
+    else if (o.result === "success") { const revive = cur.event.choices[i]?.success < 100 && rng() < .22; if (revive) sfx.revival(); else sfx.battle(); showCut(o.rarity === "SR" ? "報酬 SR" : "任務成功", cur.event.title, "gold", revive ? "revival" : "battle"); }
+    else { sfx.bad(); showCut("任務失敗", "生存", "aka", "loss"); }
     if (state.status !== "playing") finish(state);
   };
 
@@ -229,12 +238,12 @@ export function Game() {
       {screen === "dex" && <DexScreen save={save} onBack={() => setScreen(run && run.status !== "playing" ? "result" : "title")} />}
       {cutin && (
         <div key={cutin.key} style={{ "--fx-time": `${cutin.ms}ms` } as React.CSSProperties} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
-          <div className={`cinematic modern-fx ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}>
-          <div className="fx-nebula"/><div className="fx-tunnel">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div>
+          <div className={`cinematic modern-fx mode-${cutin.mode} ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}>
+          <div className="fx-nebula"/><div className="fx-city"/><div className="fx-speedlines"/><div className="fx-slash fx-slash-a"/><div className="fx-slash fx-slash-b"/><div className="fx-warning">WARNING<span>運命の分岐点</span></div><div className="fx-fake-loss">敗北<span>・・・</span></div><div className="fx-revive">まだ終わらない！</div><div className="fx-crystal">{Array.from({length:18},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div><div className="fx-tunnel">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div>
           <div className="fx-metal fx-metal-left"/><div className="fx-metal fx-metal-right"/>
           <div className="fx-hud"><span>CHAKRA DRIVE</span><span>LIMIT BREAK</span></div>
-          <div className="fx-charge"><small>ENERGY CHARGING</small><div><i/></div><strong>限界突破</strong></div>
-          <div className="fx-reels">{[0,1,2].map(i=><div key={i} style={{"--i":i} as React.CSSProperties}><span>忍<br/>覚<br/>極<br/>神<br/>7</span><b>7</b></div>)}</div>
+          <div className="fx-charge"><small>ENERGY CHARGING</small><div><i/></div><strong>{cutin.mode === "reach" ? "任務発生" : cutin.mode === "battle" ? "激突" : "限界突破"}</strong></div>
+          <div className="fx-reels">{[0,1,2].map(i=><div key={i} style={{"--i":i} as React.CSSProperties}><span>忍<br/>覚<br/>極<br/>神<br/>7</span><b>{cutin.mode === "loss" ? [3,1,5][i] : cutin.mode === "reach" ? ["忍","務","発"][i] : 7}</b></div>)}</div>
           <div className="fx-impact"/><div className="fx-streaks">{Array.from({length:24},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div>
           <div className="fx-final"><small>CHAKRA OVERDRIVE</small><strong data-text={cutin.text}>{cutin.text}</strong><div>{cutin.sub}</div><span>★ ★ ★</span></div>
           <div className="fx-frame"/>
@@ -251,7 +260,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.6</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.7</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -443,7 +452,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.3.6（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.3.7（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
