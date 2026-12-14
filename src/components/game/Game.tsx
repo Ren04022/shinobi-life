@@ -69,19 +69,19 @@ export function Game() {
   const [copied, setCopied] = useState(false);
   const runRef = useRef<RunState | null>(null);
   const speedRef = useRef(speed);
-  speedRef.current = speed;
+
   const nextSpinAt = useRef(0);
   const cutTimer = useRef<number | undefined>(undefined);
   const cutUntil = useRef(0);
   const autoRef = useRef(false);
-  autoRef.current = auto;
+
 
   useEffect(() => setSave(loadSave()), []);
   useEffect(() => () => stopBgm(), []);
 
   const showCut = useCallback((text: string, sub: string, tone: Tone) => {
     window.clearTimeout(cutTimer.current);
-    const ms = text === "神域覚醒" ? 4600 : text === "極限覚醒" ? 3800 : tone === "rainbow" ? 3200 : 2400;
+    const ms = text === "大成功" || text === "任務成功" || text === "任務失敗" ? 1500 : text === "神域覚醒" ? 4600 : text === "極限覚醒" ? 3800 : tone === "rainbow" ? 3200 : 2400;
     cutUntil.current = performance.now() + ms;
     setCutin({ text, sub, tone, key: Date.now() + Math.random(), ms });
     cutTimer.current = window.setTimeout(() => { cutUntil.current = 0; setCutin(null); }, ms);
@@ -119,9 +119,11 @@ export function Game() {
     const initial = newRun(birth);
     runRef.current = initial;
     nextSpinAt.current = 0;
+    speedRef.current = "1"; setSpeed("1");
     setRun(initial);
     setOutcome(null);
     setLastTier(null);
+    autoRef.current = false;
     setAuto(false);
     setScreen("play");
   };
@@ -142,15 +144,15 @@ export function Game() {
     if (!cur || cur.event || cur.status !== "playing" || cur.spin >= MAX_SPIN) return null;
     const { state, result } = spin(cur, rng);
     runRef.current = state;
-    if (!silent || result.tier >= 2 || result.kakuhenStart) {
+    if (!silent || result.tier >= 1 || result.kakuhenStart) {
       setLastTier({ tier: result.tier, key: Date.now() + Math.random() });
       if (result.tier >= 3) { sfx.awaken(); showCut(TIERS[result.tier]?.name ?? "", `全能力 +${TIERS[result.tier]?.bonus}`, "rainbow"); }
       else if (result.tier === 2) { sfx.jackpot(); showCut("大当たり", "全能力 +50", "gold"); }
-      else if (result.tier === 1) sfx.good();
+      else if (result.tier === 1) { sfx.good(); showCut("大成功", "全能力 +30", "gold"); }
       else if (!silent) sfx.spin();
       if (result.kakuhenStart) { sfx.kakuhen(); if(result.tier < 2) showCut("確変突入", "残り5回転", "gold"); }
     }
-    if (state.event) sfx.event();
+
     return state;
   }, [showCut]);
 
@@ -166,10 +168,11 @@ export function Game() {
     if (performance.now() < Math.max(nextSpinAt.current, cutUntil.current)) return;
     setOutcome(null);
     if (rate === "skip") {
-      for (let i = 0; i < MAX_SPIN; i++) {
+      for (let i = 0; i < 1; i++) {
         const st = doSpin(true);
         if (!st || st.event || st.status !== "playing" || cutUntil.current > performance.now()) break;
       }
+      nextSpinAt.current = performance.now() + 70;
       setRun(runRef.current);
     } else {
       const st = doSpin();
@@ -182,14 +185,18 @@ export function Game() {
     setAuto(autoRef.current);
   };
   useEffect(() => {
-    if (!auto || !run || run.event || run.status !== "playing" || screen !== "play") return;
+    if ((!auto && speed !== "skip") || !run || run.event || run.status !== "playing" || screen !== "play") return;
     const delay = Math.max(0, nextSpinAt.current - performance.now(), cutUntil.current - performance.now());
-    const t = window.setTimeout(() => { if (autoRef.current) advance(); }, Math.ceil(delay) + 1);
+    const t = window.setTimeout(() => { if (autoRef.current || speedRef.current === "skip") advance(); }, Math.ceil(delay) + 8);
     return () => window.clearTimeout(t);
   }, [auto, run, speed, screen, cutin, advance]);
+  useEffect(() => {
+    if (screen === "play" && run?.event) { stopBgm(); sfx.event(); }
+    else if (screen === "play") startBgm();
+  }, [screen, run?.event]);
   const pick = (i: number) => {
     const cur = runRef.current;
-    if (!cur?.event || cur.status !== "playing") return;
+    if (!cur?.event || cur.status !== "playing" || cutUntil.current > performance.now()) return;
     const { state, outcome: o } = choose(cur, i, rng);
     runRef.current = state;
     setRun(state);
@@ -201,8 +208,8 @@ export function Game() {
       const a = ABILITY_BY_ID[o.awakened[o.awakened.length - 1] ?? ""];
       showCut("覚醒", a?.name ?? "", "rainbow");
     } else if (["UR", "EX", "SSR"].includes(o.rarity)) { sfx.jackpot(); showCut(`報酬 ${o.rarity}`, "全能力大幅上昇", "rainbow"); }
-    else if (o.result === "success") sfx.good();
-    else sfx.bad();
+    else if (o.result === "success") { sfx.good(); showCut(o.rarity === "SR" ? "報酬 SR" : "任務成功", cur.event.title, "gold"); }
+    else { sfx.bad(); showCut("任務失敗", "生存", "aka"); }
     if (state.status !== "playing") finish(state);
   };
 
@@ -244,7 +251,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.5</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.6</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -398,7 +405,7 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
       </div>
 
       {run.event && !ended && (
-        <div className="event-overlay fixed inset-0 z-40 flex items-start justify-center bg-sumi/90 px-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+        <div className="event-overlay fixed inset-0 z-[60] flex items-start justify-center bg-sumi/90 px-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ev-title">
           <div className="event-card anim-pop w-full max-w-md rounded-sm border-2 border-kin bg-background">
             <h3 id="ev-title" className="font-serif text-xl font-black text-kin">{run.event.title}</h3>
             <p className="mt-1 text-sm text-washi">{run.event.text}</p>{auto && <p className="mt-2 text-xs text-kin">AUTO一時停止中・選択後に自動再開</p>}<div className="grid grid-cols-4 gap-1 mt-2" aria-label="イベント中の速度変更">{SPEEDS.map(v => <button key={v.id} type="button" onClick={()=>onSpeed(v.id)} aria-pressed={speed===v.id} className={`min-h-9 rounded border text-xs ${speed===v.id ? "bg-kin text-sumi" : "border-border text-washi"}`}>{v.label}</button>)}</div>
@@ -436,7 +443,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.3.5（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.3.6（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
