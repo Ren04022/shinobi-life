@@ -30,7 +30,7 @@ vec3 iridescent=.5+.5*cos(vec3(0.,2.1,4.2)+p.x*5.+t+v);
 c+=mix(tint,iridescent,clamp((g-3.)*.24,0.,1.))*exp(-ribbon*17.)*(.16+g*.055);
 if(g>=4.){for(int j=0;j<4;j++){float f=float(j);vec2 ghost=p-vec2((f-1.5)*.23,(f-1.5)*.13);float d=length(ghost);c+=iridescent*exp(-abs(d-.035-f*.012)*95.)*.12;}}
 float glint=pow(max(0.,cos(a*8.+t*.8)),70.)*exp(-r*2.5);c+=vec3(1.,.9,.7)*glint*(.08+g*.045);
-float portal=abs(r-(.35+.12*sin(t*.8)));float runes=pow(max(0.,cos(a*24.+t)),8.);if(mod(v,4.)>1.)c+=tint*exp(-portal*65.)*(.4+runes)*(.5+g*.12);float revealBurst=exp(-abs(progress-.72)*20.);c+=tint*exp(-r*2.)*revealBurst*(.3+g*.2);c+=tint*exp(-r*4.)*(.12+pulse*.18);c*=1.-.28*smoothstep(.5,1.4,r);if((mode>1.5&&mode<2.5&&progress>.33&&progress<.46)||(mode>2.5&&mode<3.5&&progress<.13))c=vec3(0.);gl_FragColor=vec4(1.-exp(-c*1.7),1.);}
+float portal=abs(r-(.35+.12*sin(t*.8)));float runes=pow(max(0.,cos(a*24.+t)),8.);if(mod(v,4.)>1.)c+=tint*exp(-portal*65.)*(.4+runes)*(.5+g*.12);float revealBurst=exp(-abs(progress-.72)*20.);c+=tint*exp(-r*2.)*revealBurst*(.3+g*.2);float halo=exp(-abs(r-.28-progress*.35)*48.);float sweep=pow(max(0.,cos(a-t*2.)),24.);if(g<3.&&g>0.)c+=tint*(halo*.45+sweep*.24+exp(-r*3.)*.18);c+=tint*exp(-r*4.)*(.12+pulse*.18);c*=1.-.28*smoothstep(.5,1.4,r);if((mode>1.5&&mode<2.5&&progress>.33&&progress<.46)||(mode>2.5&&mode<3.5&&progress<.13))c=vec3(0.);gl_FragColor=vec4(1.-exp(-c*1.7),1.);}
 `;
 const colors=[[.38,.49,.68],[.15,.85,.54],[.15,.52,1],[1,.22,.09],[.68,.22,1],[1,.64,.13],[.4,.75,1]];
 export function CGScene({grade,variant,ms=5000,mode="battle"}:{grade:number;variant:number;ms?:number;mode?:string}){
