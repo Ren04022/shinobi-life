@@ -81,8 +81,6 @@ export function Game() {
 
   const showCut = useCallback((text: string, sub: string, tone: Tone) => {
     window.clearTimeout(cutTimer.current);
-    const rate = speedRef.current;
-    if (rate === "skip") { cutUntil.current = 0; setCutin(null); return; }
     const ms = text === "神域覚醒" ? 4600 : text === "極限覚醒" ? 3800 : tone === "rainbow" ? 3200 : 2400;
     cutUntil.current = performance.now() + ms;
     setCutin({ text, sub, tone, key: Date.now() + Math.random(), ms });
@@ -136,7 +134,7 @@ export function Game() {
       return n;
     });
     setAuto(false);
-    window.setTimeout(() => setScreen("result"), speedRef.current === "skip" ? 0 : Math.max(st.status === "won" ? 1500 : 900, cutUntil.current - performance.now()));
+    window.setTimeout(() => setScreen("result"), Math.max(st.status === "won" ? 1500 : 900, cutUntil.current - performance.now()));
   }, []);
 
   const doSpin = useCallback((silent = false) => {
@@ -144,7 +142,7 @@ export function Game() {
     if (!cur || cur.event || cur.status !== "playing" || cur.spin >= MAX_SPIN) return null;
     const { state, result } = spin(cur, rng);
     runRef.current = state;
-    if (!silent) {
+    if (!silent || result.tier >= 2 || result.kakuhenStart) {
       setLastTier({ tier: result.tier, key: Date.now() + Math.random() });
       if (result.tier >= 3) { sfx.awaken(); showCut(TIERS[result.tier]?.name ?? "", `全能力 +${TIERS[result.tier]?.bonus}`, "rainbow"); }
       else if (result.tier === 2) { sfx.jackpot(); showCut("大当たり", "全能力 +50", "gold"); }
@@ -159,25 +157,19 @@ export function Game() {
   const changeSpeed = (v: SpeedId) => {
     speedRef.current = v;
     nextSpinAt.current = 0;
-    if (v === "skip") {
-      cutUntil.current = 0;
-      window.clearTimeout(cutTimer.current);
-      setCutin(null);
-    }
     setSpeed(v);
   };
   const advance = useCallback(() => {
     const cur = runRef.current;
     if (!cur || cur.event || cur.status !== "playing") return;
     const rate = speedRef.current;
-    if (rate !== "skip" && performance.now() < Math.max(nextSpinAt.current, cutUntil.current)) return;
+    if (performance.now() < Math.max(nextSpinAt.current, cutUntil.current)) return;
     setOutcome(null);
     if (rate === "skip") {
       for (let i = 0; i < MAX_SPIN; i++) {
         const st = doSpin(true);
-        if (!st || st.event || st.status !== "playing") break;
+        if (!st || st.event || st.status !== "playing" || cutUntil.current > performance.now()) break;
       }
-      setLastTier(null);
       setRun(runRef.current);
     } else {
       const st = doSpin();
@@ -191,7 +183,7 @@ export function Game() {
   };
   useEffect(() => {
     if (!auto || !run || run.event || run.status !== "playing" || screen !== "play") return;
-    const delay = speed === "skip" ? 0 : Math.max(0, nextSpinAt.current - performance.now(), cutUntil.current - performance.now());
+    const delay = Math.max(0, nextSpinAt.current - performance.now(), cutUntil.current - performance.now());
     const t = window.setTimeout(() => { if (autoRef.current) advance(); }, Math.ceil(delay) + 1);
     return () => window.clearTimeout(t);
   }, [auto, run, speed, screen, cutin, advance]);
@@ -252,7 +244,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.4</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.5</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -402,14 +394,14 @@ function Play({ run, lastTier, outcome, auto, speed, onSpin, onAuto, onSpeed, on
             ))}
           </div>
         </div>
-        <Btn onClick={onSpin} disabled={ended || !!run.event || auto} className="glow-kin min-h-16 w-full text-2xl">{auto ? "自動修行中" : speed === "skip" ? "次のイベントまで進む" : "修行する（回転）"}</Btn>
+        <Btn onClick={onSpin} disabled={ended || !!run.event || auto} className="glow-kin min-h-16 w-full text-2xl">{auto ? "自動修行中" : speed === "skip" ? "次の当たり・イベントまで" : "修行する（回転）"}</Btn>
       </div>
 
       {run.event && !ended && (
         <div className="event-overlay fixed inset-0 z-40 flex items-start justify-center bg-sumi/90 px-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ev-title">
           <div className="event-card anim-pop w-full max-w-md rounded-sm border-2 border-kin bg-background">
             <h3 id="ev-title" className="font-serif text-xl font-black text-kin">{run.event.title}</h3>
-            <p className="mt-1 text-sm text-washi">{run.event.text}</p>{auto && <p className="mt-2 text-xs text-kin">AUTO一時停止中・選択後に自動再開</p>}
+            <p className="mt-1 text-sm text-washi">{run.event.text}</p>{auto && <p className="mt-2 text-xs text-kin">AUTO一時停止中・選択後に自動再開</p>}<div className="grid grid-cols-4 gap-1 mt-2" aria-label="イベント中の速度変更">{SPEEDS.map(v => <button key={v.id} type="button" onClick={()=>onSpeed(v.id)} aria-pressed={speed===v.id} className={`min-h-9 rounded border text-xs ${speed===v.id ? "bg-kin text-sumi" : "border-border text-washi"}`}>{v.label}</button>)}</div>
             <div className="event-choices mt-2 grid gap-1">
               {run.event.choices.map((c, i) => {
                 const a = adjusted(run, c);
@@ -444,7 +436,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.3.4（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.3.5（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
