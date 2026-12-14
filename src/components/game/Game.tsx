@@ -91,7 +91,8 @@ export function Game() {
     const variants = pool.filter(v => v !== previousFx.current);
     const variant = mode !== "revival" && grade >= 5 && previousFx.current !== 0 && Math.random() < (grade === 6 ? .35 : .08) ? 0 : (variants[Math.floor(Math.random()*variants.length)] ?? pool[0]);
     previousFx.current = variant;
-    const ms = mode === "revival" ? 5200 : mode === "reach" ? 2300 : [1400,1700,2200,3000,4200,5100,6200][grade];
+    if (grade >= 3 && mode !== "reach" && mode !== "loss" && mode !== "revival" && text !== "確変突入" && Math.random() < (grade===3?.24:grade===4?.40:grade===5?.48:.55)) mode = "revival";
+    const ms = mode === "revival" ? 5800 : mode === "reach" ? 2300 : [1400,1700,2200,3000,4200,5100,6200][grade];
     sfx.spectacle(variant, ms, mode === "loss", grade, mode === "revival");
     cutUntil.current = performance.now() + ms;
     setCutin({ fromSuccess: mode === "revival" && Math.random() < .5, grade, theme, reveal: Math.floor(Math.random()*(grade >= 4 ? 5 : 2)), variant, mode, text, sub, tone, key: Date.now() + Math.random(), ms });
