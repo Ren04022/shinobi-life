@@ -336,3 +336,20 @@
 @keyframes fracture-run{0%,20%{opacity:0;scale:.3}35%,48%{opacity:1;scale:1}65%,100%{opacity:0;scale:2}}
 @keyframes orb-run{0%,15%{opacity:0;transform:translate(-50%,-50%) scale(.05)}35%,45%{opacity:1;transform:translate(-50%,-50%) scale(1)}60%,100%{opacity:0;transform:translate(-50%,-50%) scale(3)}}
 @media(prefers-reduced-motion:reduce){.spectacle-comets,.spectacle-fracture,.spectacle-orb{display:none!important}}
+
+.oripa-stage{position:absolute;inset:0;z-index:11;display:grid;place-items:center;perspective:700px;pointer-events:none;animation:oripa-stage var(--fx-time) both}
+.oripa-card{position:relative;width:min(43vw,200px);aspect-ratio: .7;border:5px solid #ffdf8c;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#6c4ca8,#14182e 55%,#090c19);box-shadow:0 0 12px white,0 0 45px #ffc44e,inset 0 0 25px #d7a9ff;overflow:hidden;animation:oripa-flip var(--fx-time) both}
+.oripa-foil{position:absolute;inset:-80%;background:conic-gradient(transparent,#fff9,#ff8dbb99,#7fffe699,#ffe58999,transparent,#fff9,transparent);mix-blend-mode:screen;animation:foil-spin 2s linear infinite}
+.oripa-symbol{position:absolute;inset:0;display:grid;place-items:center;font:bold 85px serif;color:#fff0ae;text-shadow:0 0 15px #ffd166,3px 4px #723e13}.oripa-card small{position:absolute;bottom:8%;left:0;right:0;text-align:center;font:bold 8px monospace;color:white;letter-spacing:.12em}
+.oripa-upgrade{position:absolute;top:68%;font-size:clamp(30px,9vw,54px);font-weight:1000;color:white;text-shadow:0 0 12px #ffd05a,3px 4px #a44000;animation:oripa-label var(--fx-time) both}
+.reveal-0 .oripa-card{animation-name:oripa-flip}.reveal-1 .oripa-card{animation-name:oripa-drop}.reveal-2 .oripa-card{animation-name:oripa-upgrade}.reveal-3 .oripa-card{animation-name:oripa-restart}.reveal-4 .oripa-card{animation-name:oripa-split}
+.mode-loss .oripa-stage,.mode-reach .oripa-stage,.mode-revival .oripa-stage{display:none}
+@keyframes oripa-stage{0%,30%{opacity:0}36%,54%{opacity:1}60%,100%{opacity:0}}
+@keyframes oripa-flip{0%,30%{transform:rotateY(180deg) scale(.2)}42%{transform:rotateY(0) scale(1)}54%{transform:rotateY(15deg) scale(1.1)}65%,100%{transform:scale(3)}}
+@keyframes oripa-drop{0%,30%{transform:translateY(-90vh) rotate(-25deg)}42%{transform:translateY(0) rotate(5deg)}48%{transform:rotate(0)}65%,100%{transform:scale(3)}}
+@keyframes oripa-upgrade{0%,30%{filter:grayscale(1);transform:scale(.7)}42%{filter:grayscale(1)}49%{filter:grayscale(0);transform:scale(1.2)}65%,100%{transform:scale(3)}}
+@keyframes oripa-restart{0%,30%{transform:scale(.2)}38%{transform:scale(1)}44%{transform:scale(.05)}53%{transform:scale(1.3)}65%,100%{transform:scale(3)}}
+@keyframes oripa-split{0%,30%{transform:rotate(-45deg) scale(.1)}45%{transform:rotate(0) scale(1)}54%{transform:rotate(12deg) scale(1.1)}65%,100%{transform:rotate(30deg) scale(3)}}
+@keyframes oripa-label{0%,42%{opacity:0;transform:scale(.2)}49%,56%{opacity:1;transform:scale(1)}62%,100%{opacity:0}}
+@keyframes foil-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.oripa-stage{display:none!important}}
