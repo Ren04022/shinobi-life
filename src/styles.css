@@ -1,0 +1,177 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sumi: var(--sumi);
+  --color-washi: var(--washi);
+  --color-kin: var(--kin);
+  --color-aka: var(--aka);
+  --font-serif: "Shippori Mincho", "Noto Serif JP", serif;
+  --font-dot: "DotGothic16", monospace;
+}
+
+:root {
+  --radius: 0.25rem;
+  --sumi: oklch(0.255 0.015 180);
+  --washi: oklch(0.925 0.035 85);
+  --kin: oklch(0.72 0.09 80);
+  --aka: oklch(0.5 0.14 25);
+  --background: oklch(0.2 0.013 180);
+  --foreground: var(--washi);
+  --card: var(--sumi);
+  --card-foreground: var(--washi);
+  --popover: var(--sumi);
+  --popover-foreground: var(--washi);
+  --primary: var(--kin);
+  --primary-foreground: oklch(0.2 0.013 180);
+  --secondary: oklch(0.32 0.018 180);
+  --secondary-foreground: var(--washi);
+  --muted: oklch(0.3 0.015 180);
+  --muted-foreground: oklch(0.75 0.03 85);
+  --accent: var(--aka);
+  --accent-foreground: var(--washi);
+  --destructive: var(--aka);
+  --destructive-foreground: var(--washi);
+  --border: oklch(0.72 0.09 80 / 35%);
+  --input: oklch(0.72 0.09 80 / 35%);
+  --ring: var(--kin);
+  --chart-1: var(--kin);
+  --chart-2: var(--aka);
+  --chart-3: oklch(0.6 0.08 200);
+  --chart-4: oklch(0.65 0.1 140);
+  --chart-5: oklch(0.6 0.1 300);
+  --sidebar: var(--sumi);
+  --sidebar-foreground: var(--washi);
+  --sidebar-primary: var(--kin);
+  --sidebar-primary-foreground: var(--sumi);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--washi);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--kin);
+  --rainbow: linear-gradient(90deg, oklch(0.75 0.17 25), oklch(0.85 0.15 85), oklch(0.8 0.16 150), oklch(0.75 0.14 230), oklch(0.7 0.17 310), oklch(0.75 0.17 25));
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-serif);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@utility text-rainbow {
+  background-image: var(--rainbow);
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow-shift 2s linear infinite;
+}
+@utility glow-kin {
+  box-shadow: 0 0 0 1px var(--kin), 0 0 18px color-mix(in oklab, var(--kin) 70%, transparent);
+}
+@utility glow-rainbow {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: var(--rainbow);
+    background-size: 200% 100%;
+    animation: rainbow-shift 1.5s linear infinite;
+    z-index: -1;
+    filter: blur(6px);
+  }
+}
+@utility pixelated {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+@keyframes rainbow-shift { to { background-position: 200% 0; } }
+@keyframes cutin { 0% { transform: translateX(110%) skewX(-12deg); } 15%,80% { transform: translateX(0) skewX(-12deg); } 100% { transform: translateX(-110%) skewX(-12deg); opacity: 0; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.12); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes shake { 0%,100% { transform: translate(0) } 25% { transform: translate(-3px,2px) } 50% { transform: translate(3px,-2px) } 75% { transform: translate(-2px,-1px) } }
+@keyframes kk-pulse { 0%,100% { opacity: .35 } 50% { opacity: .8 } }
+@keyframes drift { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.anim-cutin { animation: cutin 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
+.anim-pop { animation: pop .45s ease-out both; }
+.anim-shake { animation: shake .3s linear 2; }
+.anim-kk { animation: kk-pulse 1s ease-in-out infinite; }
+.anim-drift { animation: drift 60s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-cutin, .anim-shake, .anim-kk, .anim-drift, .text-rainbow { animation-duration: 0.01ms; animation-iteration-count: 1; }
+}
+.cinematic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#ffd66b;background:radial-gradient(ellipse,#9b5c10,#140d05 75%);animation:scene-in 1.4s both}.cinematic.purple{color:#e6aaff;background:radial-gradient(ellipse,#742bd5,#100725 75%)}.cinematic.extreme{color:#ff7150;background:radial-gradient(ellipse,#c72d13,#230309 75%)}.cinematic.divine{color:#fff4be;background:conic-gradient(from 45deg,#4422aa,#0ca9ba,#d2a022,#b52573,#4422aa)}.cinematic-art{position:absolute;width:100%;height:100%;inset:0;filter:drop-shadow(0 0 12px currentColor)}.cinematic .rays{transform-origin:50% 50%;animation:ray-spin 1.4s ease-out both}.cinematic .ninja{transform-origin:50% 50%;animation:ninja-in 1.4s both}.cinematic .eye{transform-origin:50% 50%;animation:eye-in 1.4s both}.cinematic .sparks circle{animation:spark 1s ease-out both}.cinematic .anim-cutin{position:relative;z-index:1;align-self:flex-end;margin-bottom:12vh;background:#100d22c9;animation:pop .6s .65s both}.cinematic.golden .eye{display:none}@keyframes scene-in{0%{opacity:0}12%,90%{opacity:1}100%{opacity:0}}@keyframes ray-spin{from{transform:rotate(-45deg) scale(.3)}to{transform:rotate(25deg) scale(1.5)}}@keyframes ninja-in{0%,30%{opacity:0;transform:translateY(100px) scale(.6)}65%,100%{opacity:1;transform:translateY(0) scale(1.2)}}@keyframes eye-in{0%{opacity:0;transform:scale(2)}20%,35%{opacity:1;transform:scale(1)}55%,100%{opacity:0;transform:scale(2)}}@keyframes spark{from{opacity:0;transform:translateY(70px)}50%{opacity:1}to{opacity:0;transform:translateY(-80px)}}@media(prefers-reduced-motion:reduce){.cinematic *{animation:none!important}.cinematic .eye{display:none}}
