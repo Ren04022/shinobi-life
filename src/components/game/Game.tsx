@@ -83,10 +83,10 @@ export function Game() {
 
   const showCut = useCallback((text: string, sub: string, tone: Tone, mode: CutIn["mode"] = "jackpot") => {
     window.clearTimeout(cutTimer.current);
-    const variants = [0,1,2,3,4,5,6,7].filter(v => v !== previousFx.current);
+    const variants = [0,1,2,3,4,5,6,7,8,9,10,11].filter(v => v !== previousFx.current);
     const variant = variants[Math.floor(Math.random()*variants.length)] ?? 0;
     previousFx.current = variant;
-    const ms = mode === "revival" ? 7200 : mode === "loss" ? 3600 : text === "神域覚醒" ? 8500 : mode === "reach" ? 4500 : 5600;
+    const ms = mode === "revival" ? 7200 : mode === "loss" ? 3600 : text === "神域覚醒" ? 8500 : mode === "reach" ? 5200 : 6500;
     sfx.spectacle(variant, ms, mode === "loss");
     cutUntil.current = performance.now() + ms;
     setCutin({ variant, mode, text, sub, tone, key: Date.now() + Math.random(), ms });
@@ -160,6 +160,7 @@ export function Game() {
       if (result.kakuhenStart) { sfx.kakuhen(); if(result.tier < 2) showCut("確変突入", "残り5回転", "gold"); }
     }
 
+    if (result.tier === 0 && !state.event && (state.spin % 4 === 0 || Math.random() < .12)) showCut("修行突破", "チャクラ増幅", "gold", "battle");
     return state;
   }, [showCut]);
 
@@ -244,7 +245,7 @@ export function Game() {
       {cutin && (
         <div key={cutin.key} style={{ "--fx-time": `${cutin.ms}ms` } as React.CSSProperties} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-live="polite">
           <div className={`cinematic modern-fx spectacle variant-${cutin.variant} mode-${cutin.mode} ${cutin.text === "神域覚醒" ? "divine" : cutin.text === "極限覚醒" ? "extreme" : cutin.tone === "rainbow" ? "purple" : "golden"}`}>
-          <div className="fx-nebula"/><div className="spectacle-black"/><div className="spectacle-prism"/><div className="spectacle-gems">{Array.from({length:48},(_,i)=><i key={i} style={{"--i":i,"--x":`${(i*73)%100}%`,"--y":`${(i*47)%100}%`,"--d":`${i%7*90}ms`} as React.CSSProperties}/>)}</div><div className="spectacle-door left"/><div className="spectacle-door right"/><div className="spectacle-intruder"><svg viewBox="0 0 320 320"><defs><linearGradient id="armor" x2="1" y2="1"><stop stopColor="#f9faff"/><stop offset=".4" stopColor="#64708c"/><stop offset=".55" stopColor="#111727"/><stop offset=".8" stopColor="#b7c7ed"/><stop offset="1" stopColor="#232a45"/></linearGradient></defs><path d="M160 12 192 55 260 22 235 110 290 180 238 170 285 300 160 260 35 300 82 170 30 180 85 110 60 22 128 55Z" fill="url(#armor)" stroke="#fff" strokeWidth="2"/><path d="M85 115 160 80 235 115 210 190 160 230 110 190Z" fill="#10162c" stroke="#e8c477" strokeWidth="5"/><path d="M104 132 149 145 137 159 108 150 M216 132 171 145 183 159 212 150" fill="#ffef9a" stroke="#fff" strokeWidth="3"/><path d="M160 88 175 115 160 139 145 115Z" fill="#ff5b48"/><path d="M126 188 160 205 194 188" fill="none" stroke="#a6b6d5" strokeWidth="4"/></svg><strong>乱入</strong></div><div className="spectacle-call">{["暗転","緊急乱入","金色の刻","次回予告","超加速","限界突破","神速連撃","虹の兆し"][cutin.variant]}</div><div className="spectacle-beams">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div><div className="spectacle-seal">忍<span>CHAKRA BURST</span></div><div className="fx-city"/><div className="fx-speedlines"/><div className="fx-slash fx-slash-a"/><div className="fx-slash fx-slash-b"/><div className="fx-warning">WARNING<span>運命の分岐点</span></div><div className="fx-fake-loss">敗北<span>・・・</span></div><div className="fx-revive">まだ終わらない！</div><div className="fx-crystal">{Array.from({length:18},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div><div className="fx-tunnel">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div>
+          <div className="fx-nebula"/><div className="spectacle-black"/><div className="spectacle-prism"/><div className="spectacle-gems">{Array.from({length:48},(_,i)=><i key={i} style={{"--i":i,"--x":`${(i*73)%100}%`,"--y":`${(i*47)%100}%`,"--d":`${i%7*90}ms`} as React.CSSProperties}/>)}</div><div className="spectacle-door left"/><div className="spectacle-door right"/><div className="spectacle-intruder"><svg viewBox="0 0 320 320"><defs><linearGradient id="armor" x2="1" y2="1"><stop stopColor="#f9faff"/><stop offset=".4" stopColor="#64708c"/><stop offset=".55" stopColor="#111727"/><stop offset=".8" stopColor="#b7c7ed"/><stop offset="1" stopColor="#232a45"/></linearGradient></defs><path d="M160 12 192 55 260 22 235 110 290 180 238 170 285 300 160 260 35 300 82 170 30 180 85 110 60 22 128 55Z" fill="url(#armor)" stroke="#fff" strokeWidth="2"/><path d="M85 115 160 80 235 115 210 190 160 230 110 190Z" fill="#10162c" stroke="#e8c477" strokeWidth="5"/><path d="M104 132 149 145 137 159 108 150 M216 132 171 145 183 159 212 150" fill="#ffef9a" stroke="#fff" strokeWidth="3"/><path d="M160 88 175 115 160 139 145 115Z" fill="#ff5b48"/><path d="M126 188 160 205 194 188" fill="none" stroke="#a6b6d5" strokeWidth="4"/></svg><strong>乱入</strong></div><div className="spectacle-call">{["暗転","緊急乱入","金色の刻","次回予告","超加速","限界突破","神速連撃","虹の兆し","天降る光","覚醒の扉","時空崩壊","極光乱舞"][cutin.variant]}</div><div className="spectacle-beams">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div><div className="spectacle-comets">{Array.from({length:16},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div><div className="spectacle-fracture"/><div className="spectacle-orb"/><div className="spectacle-seal">忍<span>CHAKRA BURST</span></div><div className="fx-city"/><div className="fx-speedlines"/><div className="fx-slash fx-slash-a"/><div className="fx-slash fx-slash-b"/><div className="fx-warning">WARNING<span>運命の分岐点</span></div><div className="fx-fake-loss">敗北<span>・・・</span></div><div className="fx-revive">まだ終わらない！</div><div className="fx-crystal">{Array.from({length:18},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div><div className="fx-tunnel">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i} as React.CSSProperties}/>)}</div>
           <div className="fx-metal fx-metal-left"/><div className="fx-metal fx-metal-right"/>
           <div className="fx-hud"><span>CHAKRA DRIVE</span><span>LIMIT BREAK</span></div>
           <div className="fx-charge"><small>ENERGY CHARGING</small><div><i/></div><strong>{cutin.mode === "reach" ? "任務発生" : cutin.mode === "battle" ? "激突" : "限界突破"}</strong></div>
@@ -265,7 +266,7 @@ function Title({ onStart, onDex, save }: { onStart: () => void; onDex: () => voi
       <div className="relative h-[52dvh]">
         <PixelScene kakuhen={false} />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.8</p>
+          <p className="font-dot text-xs tracking-widest text-kin">非公式IF試作 Ver.0.3.9</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-black text-washi drop-shadow-lg">もしも<span className="text-kin">忍</span>の世界に<br />生まれたら</h1>
         </div>
       </div>
@@ -457,7 +458,7 @@ function shareText(run: RunState) {
   const boss = BOSSES.find((b) => b.id === run.boss)?.name ?? "—";
   const st = run.status === "won" ? "勝利" : run.status === "lost" ? "敗北（生存）" : "死亡";
   return [
-    "【もしも忍の世界に生まれたら Ver.0.3.8（非公式IF試作）】",
+    "【もしも忍の世界に生まれたら Ver.0.3.9（非公式IF試作）】",
     `称号：${titleFor(run)}`,
     `戦闘力：${fmt(power(run.stats))}`,
     `${run.birth.origin.name}／${run.birth.bloodline.name}／${run.birth.talent.name}／${run.birth.natures.join("")}／${run.birth.family.name}／${run.birth.trait.name}`,
